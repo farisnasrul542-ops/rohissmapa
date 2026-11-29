@@ -260,7 +260,7 @@ export default function Navbar() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-[#D8E8E1] flex items-center justify-between gap-2 px-1 text-xs text-[#4A6B5F]">
-                <span className="truncate">{SITE.mosqueName}</span>
+                <span className="truncate">ROHIS AKHDIR</span>
                 <a
                   href={SITE.instagramUrl}
                   target="_blank"
