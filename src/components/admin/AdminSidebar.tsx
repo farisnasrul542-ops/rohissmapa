@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -9,64 +8,44 @@ import {
   FileEdit,
   CalendarDays,
   ImageIcon,
-  Megaphone,
-  ExternalLink,
   User,
   LogOut,
-  X,
 } from "lucide-react";
 import { logoutAdmin } from "@/lib/adminAuth";
-import { useAdminOverlay } from "@/hooks/useAdminOverlay";
-import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
 interface AdminSidebarProps {
-  mobileOpen: boolean;
-  setMobileOpen: (open: boolean) => void;
   onOpenAccountModal?: () => void;
 }
 
 export default function AdminSidebar({
-  mobileOpen,
-  setMobileOpen,
   onOpenAccountModal,
 }: AdminSidebarProps) {
   const pathname = usePathname();
-  const publicSiteUrl = usePublicSiteUrl();
-  const drawerRef = useRef<HTMLDivElement>(null);
-  useAdminOverlay(mobileOpen, drawerRef, () => setMobileOpen(false));
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, [setMobileOpen]);
-
   const navItems = [
     {
       label: "Dashboard",
+      shortLabel: "Dashboard",
       href: "/admin",
       icon: LayoutDashboard,
       exact: true,
     },
     {
       label: "Editor Beranda",
+      shortLabel: "Beranda",
       href: "/admin/content/home",
       icon: FileEdit,
     },
     {
       label: "Manajemen Agenda",
+      shortLabel: "Agenda",
       href: "/admin/agenda",
       icon: CalendarDays,
     },
     {
       label: "Dokumentasi & Galeri",
+      shortLabel: "Galeri",
       href: "/admin/galeri",
       icon: ImageIcon,
-    },
-    {
-      label: "Pengumuman & Pembina",
-      href: "/admin/pengumuman",
-      icon: Megaphone,
     },
   ];
 
@@ -74,7 +53,7 @@ export default function AdminSidebar({
     if (exact) {
       return pathname === itemHref;
     }
-    return pathname.startsWith(itemHref);
+    return pathname === itemHref || pathname.startsWith(`${itemHref}/`);
   };
 
   const SidebarContent = (
@@ -84,7 +63,6 @@ export default function AdminSidebar({
         <Link
           href="/admin"
           className="flex items-center gap-3 group"
-          onClick={() => setMobileOpen(false)}
         >
           <div className="admin-icon w-12 h-12 rounded-2xl flex items-center justify-center p-1.5 shrink-0">
             <Image
@@ -104,15 +82,6 @@ export default function AdminSidebar({
             </span>
           </div>
         </Link>
-
-        {/* Mobile close button */}
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden cursor-pointer"
-          aria-label="Tutup Menu"
-        >
-          <X size={20} />
-        </button>
       </div>
 
       {/* Main Navigation */}
@@ -127,7 +96,6 @@ export default function AdminSidebar({
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              onClick={() => setMobileOpen(false)}
               className={`admin-nav-item flex items-center gap-3 rounded-xl text-xs font-semibold transition-all duration-150 ${
                 active
                   ? "bg-[#007a4d] text-white shadow-xs"
@@ -144,24 +112,11 @@ export default function AdminSidebar({
         })}
       </nav>
 
-      {/* Bottom Section: Lihat Web Publik, Akun, Keluar */}
+      {/* Bottom Section: Akun, Keluar */}
       <div className="admin-sidebar-footer p-4 border-t border-slate-100 space-y-1">
-        <a
-          href={publicSiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-[#007a4d] hover:bg-[#edf4f0]/60 transition-colors"
-        >
-          <ExternalLink size={16} className="text-slate-400" />
-          <span>Lihat Web Publik</span>
-        </a>
-
         <button
           type="button"
-          onClick={() => {
-            setMobileOpen(false);
-            if (onOpenAccountModal) onOpenAccountModal();
-          }}
+          onClick={onOpenAccountModal}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-[#007a4d] hover:bg-[#edf4f0]/60 transition-colors text-left cursor-pointer"
         >
           <User size={16} className="text-slate-400" />
@@ -187,18 +142,19 @@ export default function AdminSidebar({
         {SidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="admin-drawer-backdrop fixed inset-0 bg-[#153e32]/35 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div ref={drawerRef} role="dialog" aria-modal="true" aria-label="Menu admin" tabIndex={-1} className="admin-drawer fixed inset-y-0 left-0 w-72 max-w-[88vw] z-10">
-            {SidebarContent}
-          </div>
-        </div>
-      )}
+      <nav aria-label="Navigasi admin HP" className="admin-mobile-nav lg:hidden">
+        {navItems.map(({ href, exact, icon: Icon, shortLabel }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(href, exact) ? "page" : undefined}
+            className="admin-mobile-tab"
+          >
+            <Icon size={19} aria-hidden="true" />
+            <span>{shortLabel}</span>
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

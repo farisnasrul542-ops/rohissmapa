@@ -31,7 +31,6 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -300,16 +299,11 @@ export default function AdminLayout({
     <AdminProvider>
       <div className="admin-clay3d min-h-screen bg-[#edf4f0] text-slate-800">
         {/* Sidebar */}
-        <AdminSidebar
-          mobileOpen={mobileSidebarOpen}
-          setMobileOpen={setMobileSidebarOpen}
-          onOpenAccountModal={openAccountModal}
-        />
+        <AdminSidebar onOpenAccountModal={openAccountModal} />
 
         {/* Main Content Area */}
         <div className="lg:pl-72 flex flex-col min-h-screen">
           <AdminTopbar
-            onMenuToggle={() => setMobileSidebarOpen(true)}
             onOpenAccountModal={openAccountModal}
           />
 

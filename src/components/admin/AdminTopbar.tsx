@@ -2,29 +2,24 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Menu,
-  ExternalLink,
   ChevronDown,
   Home,
   LogOut,
   Settings,
 } from "lucide-react";
 import { logoutAdmin, getStoredAdminUsername } from "@/lib/adminAuth";
-import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
 interface AdminTopbarProps {
-  onMenuToggle: () => void;
   onOpenAccountModal: () => void;
 }
 
 export default function AdminTopbar({
-  onMenuToggle,
   onOpenAccountModal,
 }: AdminTopbarProps) {
   const pathname = usePathname();
-  const publicSiteUrl = usePublicSiteUrl();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [adminUsername, setAdminUsername] = useState("admin");
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -72,17 +67,18 @@ export default function AdminTopbar({
 
   return (
     <header className="admin-topbar sticky z-30 backdrop-blur-md flex items-center justify-between gap-4">
-      {/* Left: Mobile Toggle & Breadcrumb */}
       <div className="flex items-center gap-3">
-        <button
-          onClick={onMenuToggle}
-          className="admin-button p-2 text-slate-600 rounded-xl lg:hidden cursor-pointer"
-          aria-label="Buka Menu"
-        >
-          <Menu size={20} />
-        </button>
+        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 rounded-xl lg:hidden">
+          <span className="admin-icon grid size-8 shrink-0 place-items-center rounded-[10px]">
+            <Image src="/images/logo-transparent.png" alt="" width={24} height={24} className="size-6 object-contain" />
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-xs font-extrabold">ROHIS SMAPA</span>
+            <span className="block truncate text-[11px] text-slate-500">Panel Admin</span>
+          </span>
+        </Link>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs font-medium text-slate-500 lg:flex">
           <Link
             href="/admin"
             className="flex items-center gap-1.5 hover:text-slate-800 transition-colors"
@@ -109,19 +105,7 @@ export default function AdminTopbar({
         </nav>
       </div>
 
-      {/* Right: Lihat Web Publik & User Profile */}
       <div className="flex items-center gap-3">
-        <a
-          href={publicSiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors shadow-2xs"
-        >
-          <ExternalLink size={13} className="text-slate-500" />
-          <span className="hidden sm:inline">Lihat Web Publik</span>
-          <span className="sm:hidden">Web</span>
-        </a>
-
         {/* User Profile Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -133,12 +117,12 @@ export default function AdminTopbar({
             onKeyDown={(event) => {
               if (event.key === "Escape") setProfileDropdownOpen(false);
             }}
-            className="flex items-center gap-2.5 p-1 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer border border-transparent hover:border-slate-200/60"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-xl border border-transparent p-1 transition-colors hover:border-slate-200/60 hover:bg-slate-100 lg:px-2.5 lg:py-1.5"
           >
-            <div aria-hidden="true" className="admin-avatar w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-bold text-sm text-[#087a53]">
+            <div aria-hidden="true" className="admin-avatar size-8 lg:size-9 rounded-full flex items-center justify-center shrink-0 font-bold text-sm text-[#087a53]">
               {adminUsername.charAt(0).toUpperCase()}
             </div>
-            <div className="text-left hidden md:block">
+            <div className="text-left hidden lg:block">
               <span className="block text-xs font-semibold text-slate-800 leading-tight">
                 {adminUsername}
               </span>
@@ -146,7 +130,7 @@ export default function AdminTopbar({
                 Administrator
               </span>
             </div>
-            <ChevronDown size={14} className="text-slate-400 hidden sm:block" />
+            <ChevronDown size={14} className="text-slate-400 hidden lg:block" />
           </button>
 
           {profileDropdownOpen && (
