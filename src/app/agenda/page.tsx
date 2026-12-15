@@ -15,6 +15,7 @@ import { EventItem } from "@/lib/types";
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import { handleGoogleDriveImageError } from "@/lib/driveUtils";
 import { pullCloudSync, ensureCleanStorageVersion } from "@/lib/cloudSync";
+import { getEffectiveEventStatus } from "@/lib/eventStatus";
 import {
   Calendar,
   MapPin,
@@ -162,7 +163,8 @@ export default function AgendaPage() {
       speaker: event.speaker || undefined,
       quota: 150,
       registered: 75,
-      status: "open",
+      status:
+        getEffectiveEventStatus(event) === "completed" ? "completed" : "open",
       image: event.image || "/images/dokumentasi-smapa.jpg",
       description: event.description,
     });
@@ -257,13 +259,15 @@ export default function AgendaPage() {
           <div className="clay-card p-3 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             {/* Category Filter Pills */}
             <div
-              data-lenis-prevent="true"
               onWheel={(e) => {
-                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                if (
+                  e.currentTarget.scrollWidth > e.currentTarget.clientWidth + 2 &&
+                  Math.abs(e.deltaY) > Math.abs(e.deltaX)
+                ) {
                   e.currentTarget.scrollLeft += e.deltaY;
                 }
               }}
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 overscroll-contain"
+              className="clay-pill-strip"
             >
               {categories.map((cat) => {
                 const isActive = activeCategory === cat;
@@ -432,7 +436,7 @@ export default function AgendaPage() {
                           ? "none"
                           : prefersReducedMotion
                           ? "opacity 100ms ease"
-                          : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                          : "transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 560ms cubic-bezier(0.16, 1, 0.3, 1)",
                       }}
                       className="showcase-card clay-coverflow-card clay-card flex flex-col justify-between text-left select-none cursor-pointer"
                     >
@@ -554,11 +558,23 @@ export default function AgendaPage() {
               }}
               className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6"
             >
-              {filteredEvents.map((event: AgendaRecord) => (
-                <article
+              {filteredEvents.map((event: AgendaRecord, idx: number) => (
+                <motion.article
                   key={event.id}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, y: 38, scale: 0.95 }
+                  }
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.14, margin: "0px 0px -8% 0px" }}
+                  transition={{
+                    duration: 0.72,
+                    delay: (idx % 2) * 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   onClick={() => openEventDetail(event)}
-                  className="clay-card clay-card-hover p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch cursor-pointer group"
+                  className="clay-card clay-card-hover p-3.5 sm:p-4 flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch cursor-pointer group will-change-[transform,opacity]"
                 >
                   {/* Left Rounded Image */}
                   <div className="relative w-full sm:w-48 md:w-52 h-44 sm:h-auto min-h-[165px] rounded-[16px] overflow-hidden bg-[#E5F2EC] shrink-0">
@@ -639,7 +655,7 @@ export default function AgendaPage() {
                       </button>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </motion.div>
           ) : (

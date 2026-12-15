@@ -9,6 +9,9 @@ import {
   PENGURUS_DATA,
 } from "@/lib/pengurusData";
 import { PengurusMember } from "@/lib/types";
+import { pullCloudSync } from "@/lib/cloudSync";
+import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
+import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import {
   Quote,
   X,
@@ -20,6 +23,8 @@ import {
 
 export default function KepengurusanSection({ preview = false }: { preview?: boolean }) {
   const prefersReducedMotion = useReducedMotion();
+  const [pengurusByPeriod, setPengurusByPeriod] =
+    useState<Record<string, PengurusMember[]>>(PENGURUS_DATA);
   const [selectedPeriod, setSelectedPeriod] = useState<string>(ACTIVE_PERIOD);
   const [selectedDivision, setSelectedDivision] = useState<string>("Semua");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -29,9 +34,33 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("rohis_admin_pengurus");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          setPengurusByPeriod({ ...PENGURUS_DATA, ...parsed });
+        }
+      }
+    } catch {}
+
+    pullCloudSync().then((synced) => {
+      if (
+        synced?.rohis_admin_pengurus &&
+        typeof synced.rohis_admin_pengurus === "object"
+      ) {
+        setPengurusByPeriod({
+          ...PENGURUS_DATA,
+          ...synced.rohis_admin_pengurus,
+        });
+      }
+    });
+  }, []);
+
   const currentPeriodMembers = useMemo(() => {
-    return PENGURUS_DATA[selectedPeriod] || [];
-  }, [selectedPeriod]);
+    return pengurusByPeriod[selectedPeriod] || [];
+  }, [pengurusByPeriod, selectedPeriod]);
 
   const divisions = useMemo(() => {
     const list = ["Semua"];
@@ -143,13 +172,15 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
         <div className="clay-card p-3 sm:p-4 mb-7 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           {/* Division Filter Pills */}
           <div
-            data-lenis-prevent="true"
             onWheel={(e) => {
-              if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              if (
+                e.currentTarget.scrollWidth > e.currentTarget.clientWidth + 2 &&
+                Math.abs(e.deltaY) > Math.abs(e.deltaX)
+              ) {
                 e.currentTarget.scrollLeft += e.deltaY;
               }
             }}
-            className="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar overscroll-contain"
+            className="clay-pill-strip"
           >
             {divisions.map((div) => {
               const isDivActive = selectedDivision === div;
@@ -220,26 +251,53 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
               }}
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
             >
-              {(preview ? filteredMembers.slice(0, 4) : filteredMembers).map((member) => {
+              {(preview ? filteredMembers.slice(0, 4) : filteredMembers).map((member, idx) => {
                 const igHandle = member.instagram
                   ? member.instagram.replace(/^@/, "")
                   : "";
                 return (
-                  <article
+                  <motion.article
                     key={member.id}
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 36, scale: 0.94 }
+                    }
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.12, margin: "0px 0px -6% 0px" }}
+                    transition={{
+                      duration: 0.68,
+                      delay: (idx % 4) * 0.06,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
                     onClick={() => setActiveModalMember(member)}
-                    className="clay-member-card clay-card clay-card-hover p-2.5 sm:p-4 flex flex-col justify-between cursor-pointer group"
+                    className="clay-member-card clay-card clay-card-hover p-2.5 sm:p-4 flex flex-col justify-between cursor-pointer group will-change-[transform,opacity]"
                   >
                     <div>
                       {/* Soft Mint Avatar Box */}
-                      <div className={`clay-member-avatar relative ${preview ? "h-24 sm:h-32" : "h-36 min-[400px]:h-44 sm:h-52"} w-full rounded-[16px] overflow-hidden bg-gradient-to-b from-[#DFF6EC] via-[#ECF9F3] to-[#FFFFFF] border border-white/80 flex items-end justify-center p-2 sm:p-3 mb-3`}>
-                        <img
-                          src={member.image}
-                          alt={member.name}
-                          className="w-full h-full object-contain object-bottom transition-transform duration-300 group-hover:scale-103"
-                          loading="lazy"
-                        />
-                      </div>
+                      {(() => {
+                        const { src: rawSrc } = parseImageCrop(member.image);
+                        const isPlaceholderAvatar =
+                          rawSrc.includes("/images/pengurus/avatar-");
+                        return (
+                          <div
+                            className={`clay-member-avatar relative ${preview ? "h-24 sm:h-32" : "h-36 min-[400px]:h-44 sm:h-52"} w-full rounded-[16px] overflow-hidden bg-gradient-to-b from-[#DFF6EC] via-[#ECF9F3] to-[#FFFFFF] border border-white/80 flex items-end justify-center ${isPlaceholderAvatar ? "p-2 sm:p-3" : "p-0"} mb-3`}
+                          >
+                            <img
+                              src={formatGoogleDriveUrl(rawSrc)}
+                              alt={member.name}
+                              className={`w-full h-full ${isPlaceholderAvatar ? "object-contain object-bottom" : "object-cover"} transition-transform duration-300 group-hover:scale-103`}
+                              style={
+                                isPlaceholderAvatar
+                                  ? undefined
+                                  : getImageCropStyle(member.image)
+                              }
+                              onError={handleGoogleDriveImageError}
+                              loading="lazy"
+                            />
+                          </div>
+                        );
+                      })()}
 
                       {/* Identity Details */}
                       <div className="px-0.5 text-left">
@@ -308,7 +366,7 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
                         </span>
                       )}
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
             </motion.div>
@@ -412,18 +470,33 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
                 <X size={17} />
               </button>
 
-              <div className="h-52 sm:h-56 rounded-[18px] bg-gradient-to-b from-[#DFF6EC] via-[#ECF9F3] to-[#FFFFFF] relative flex items-center justify-center p-4 overflow-hidden shrink-0">
-                <img
-                  src={activeModalMember.image}
-                  alt={activeModalMember.name}
-                  className="w-full h-full object-contain object-center"
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold clay-pill-mint">
-                    Periode {activeModalMember.period}
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const { src: modalRawSrc } = parseImageCrop(activeModalMember.image);
+                const isPlaceholderAvatar =
+                  modalRawSrc.includes("/images/pengurus/avatar-");
+                return (
+                  <div
+                    className={`h-52 sm:h-56 rounded-[18px] bg-gradient-to-b from-[#DFF6EC] via-[#ECF9F3] to-[#FFFFFF] relative flex items-center justify-center ${isPlaceholderAvatar ? "p-4" : "p-0"} overflow-hidden shrink-0`}
+                  >
+                    <img
+                      src={formatGoogleDriveUrl(modalRawSrc)}
+                      alt={activeModalMember.name}
+                      className={`w-full h-full ${isPlaceholderAvatar ? "object-contain object-center" : "object-cover"}`}
+                      style={
+                        isPlaceholderAvatar
+                          ? undefined
+                          : getImageCropStyle(activeModalMember.image)
+                      }
+                      onError={handleGoogleDriveImageError}
+                    />
+                    <div className="absolute top-3 left-3">
+                      <span className="px-3 py-1 rounded-full text-[11px] font-bold clay-pill-mint">
+                        Periode {activeModalMember.period}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div
                 ref={profileModalBodyRef}

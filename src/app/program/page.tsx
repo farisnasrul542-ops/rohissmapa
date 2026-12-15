@@ -18,16 +18,17 @@ import {
   ShieldCheck,
   HeartHandshake,
   BookOpen,
+  Megaphone,
   Newspaper,
   Building,
   Layers,
-  MapPin,
   ArrowUpRight,
 } from "lucide-react";
 
 const DIVISION_ICONS: Record<string, React.ElementType> = {
   ShieldCheck,
   BookOpen,
+  Megaphone,
   Users,
   HeartHandshake,
   Newspaper,
@@ -51,11 +52,18 @@ const DIVISION_META: Record<
       "Perumusan grand design dakwah sekolah, koordinasi lintas divisi, tata kelola kesekretariatan, dan transparansi kas organisasi.",
   },
   pendidikan: {
-    shortSubtitle: "Pendidikan & Syiar",
+    shortSubtitle: "Pendidikan & Evaluasi",
     coverImage: "/images/dokumentasi-smapa.jpg",
-    featuredTitle: "Kajian Rutin Jumat & Bimbingan Tahsin Al-Qur'an",
+    featuredTitle: "Bimbingan Tahsin Al-Qur'an & Tadarus Pagi",
     featuredDesc:
-      "Kajian keislaman mingguan, gerakan shalat dhuha dan tadarus pagi, serta pembinaan pemahaman ibadah pelajar SMAPA.",
+      "Pembinaan pemahaman fiqih ibadah, gerakan shalat dhuha dan tadarus pagi, serta evaluasi pembelajaran keislaman pelajar SMAPA.",
+  },
+  dakwah: {
+    shortSubtitle: "Dakwah & Syiar Islam",
+    coverImage: "/images/dokumentasi-smapa.jpg",
+    featuredTitle: "Kajian Rutin Jumat, Keputrian & PHBI Sekolah",
+    featuredDesc:
+      "Menggerakkan syiar Islam yang ramah di SMA Negeri 4 Purwokerto lewat kajian mingguan, kultum dzuhur, keputrian muslimah, dan PHBI.",
   },
   kaderisasi: {
     shortSubtitle: "Kaderisasi & SDM",
@@ -87,16 +95,6 @@ const DIVISION_META: Record<
   },
 };
 
-const FILTER_OPTIONS = [
-  "Semua",
-  "BPH",
-  "Pendidikan",
-  "Kaderisasi",
-  "Humas",
-  "Perpusmed",
-  "Sarpras",
-] as const;
-
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -108,33 +106,15 @@ function getInitials(name: string) {
 
 export default function ProgramPage() {
   const prefersReducedMotion = useReducedMotion();
-  const [selectedFilter, setSelectedFilter] = useState<string>("Semua");
   const [activeDetailId, setActiveDetailId] = useState<string>("pendidikan");
 
-  const filteredDivisions = useMemo(() => {
-    if (selectedFilter === "Semua") return DIVISIONS;
-    return DIVISIONS.filter(
-      (prog) =>
-        prog.shortName.toLowerCase() === selectedFilter.toLowerCase() ||
-        prog.id.toLowerCase() === selectedFilter.toLowerCase()
-    );
-  }, [selectedFilter]);
-
   const activeDetailDivision = useMemo(() => {
-    if (selectedFilter !== "Semua") {
-      const matched = DIVISIONS.find(
-        (d) =>
-          d.shortName.toLowerCase() === selectedFilter.toLowerCase() ||
-          d.id.toLowerCase() === selectedFilter.toLowerCase()
-      );
-      if (matched) return matched;
-    }
     return (
       DIVISIONS.find((d) => d.id === activeDetailId) ||
       DIVISIONS[1] ||
       DIVISIONS[0]
     );
-  }, [selectedFilter, activeDetailId]);
+  }, [activeDetailId]);
 
   const activeMeta =
     DIVISION_META[activeDetailDivision.id] || DIVISION_META.pendidikan;
@@ -166,45 +146,15 @@ export default function ProgramPage() {
               className="lg:col-span-7"
             >
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-[#153E32] tracking-tight leading-[1.1] mb-2">
-                6 Pilar Divisi & Program Kerja
+                7 Pilar Divisi & Program Kerja
               </h1>
               <p className="text-xs sm:text-sm font-bold text-[#087A53] mb-3">
                 Rohis SMAPA • Masa Bakti {SITE.period}
               </p>
-              <p className="text-sm sm:text-base text-[#3B5E52] leading-relaxed max-w-2xl mb-6">
+              <p className="text-sm sm:text-base text-[#3B5E52] leading-relaxed max-w-2xl">
                 Rancangan kegiatan dan pembagian peran pengurus untuk mendukung
                 syiar, pembinaan, dan pelayanan di sekolah.
               </p>
-
-              {/* 3 Clay Stat Pills */}
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
-                <div className="clay-card px-3.5 py-2.5 sm:px-4 sm:py-3 inline-flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl clay-icon-sq flex items-center justify-center shrink-0">
-                    <Layers size={16} className="text-[#087A53]" />
-                  </span>
-                  <span className="font-heading text-xs sm:text-sm font-extrabold text-[#153E32]">
-                    6 Divisi
-                  </span>
-                </div>
-
-                <div className="clay-card px-3.5 py-2.5 sm:px-4 sm:py-3 inline-flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl clay-icon-sq flex items-center justify-center shrink-0">
-                    <Users size={16} className="text-[#087A53]" />
-                  </span>
-                  <span className="font-heading text-xs sm:text-sm font-extrabold text-[#153E32]">
-                    44 Pengurus
-                  </span>
-                </div>
-
-                <div className="clay-card px-3.5 py-2.5 sm:px-4 sm:py-3 inline-flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl clay-icon-sq flex items-center justify-center shrink-0">
-                    <MapPin size={16} className="text-[#087A53]" />
-                  </span>
-                  <span className="font-heading text-xs sm:text-sm font-extrabold text-[#153E32]">
-                    Musholla Al-Ikhlas
-                  </span>
-                </div>
-              </div>
             </CinematicReveal>
 
             {/* Right Column: Documentary Photo Frame */}
@@ -230,134 +180,85 @@ export default function ProgramPage() {
         </div>
       </section>
 
-      {/* ── 2. FILTER DIVISI BAR & 6 DIVISION OVERVIEW CARDS (Matches 05_divisi_ringkasan.png) ── */}
+      {/* ── 2. 6 DIVISION OVERVIEW CARDS (Matches 05_divisi_ringkasan.png) ── */}
       <section
         aria-label="Daftar Divisi Rohis SMAPA"
         className="py-4 sm:py-6 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 w-full"
       >
-        {/* Filter Divisi Clay Bar */}
-        <CinematicReveal direction="up" delay={0.08}>
-          <div className="clay-card p-3 sm:p-4 mb-7 flex flex-col sm:flex-row sm:items-center gap-3">
-            <span className="text-xs sm:text-sm font-extrabold text-[#153E32] px-2 shrink-0">
-              Filter Divisi:
-            </span>
-            <div
-              data-lenis-prevent="true"
-              onWheel={(e) => {
-                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                  e.currentTarget.scrollLeft += e.deltaY;
-                }
-              }}
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 overscroll-contain"
-            >
-              {FILTER_OPTIONS.map((tab) => {
-                const isActive = selectedFilter === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => {
-                      setSelectedFilter(tab);
-                      if (tab !== "Semua") {
-                        const found = DIVISIONS.find(
-                          (d) =>
-                            d.shortName.toLowerCase() === tab.toLowerCase()
-                        );
-                        if (found) setActiveDetailId(found.id);
-                      }
-                    }}
-                    className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer min-h-[38px] ${
-                      isActive
-                        ? "clay-btn-emerald text-white"
-                        : "clay-btn-mint text-[#153E32]"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </CinematicReveal>
-
         {/* 6 Division Summary Cards Grid (3-col Desktop, 2-col Mobile/Tablet) */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedFilter}
-            initial={
-              prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }
-            }
-            animate={{ opacity: 1, y: 0 }}
-            exit={
-              prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0.05 : 0.18,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
-          >
-            {filteredDivisions.map((prog) => {
-              const IconComponent = DIVISION_ICONS[prog.icon] || Layers;
-              const meta = DIVISION_META[prog.id] || DIVISION_META.bph;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {DIVISIONS.map((prog, idx) => {
+            const IconComponent = DIVISION_ICONS[prog.icon] || Layers;
+            const meta = DIVISION_META[prog.id] || DIVISION_META.bph;
 
-              return (
-                <article
-                  key={prog.id}
-                  className="clay-card clay-card-hover p-3.5 sm:p-4 flex flex-col justify-between group"
-                >
-                  <div>
-                    {/* Top Cover Image */}
-                    <div className="relative h-40 sm:h-44 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC] mb-3.5">
-                      <Image
-                        src={meta.coverImage}
-                        alt={prog.name}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-center transition-transform duration-300 group-hover:scale-103"
-                      />
-                    </div>
-
-                    {/* Icon Squircle + Division Name + Subtitle */}
-                    <div className="flex items-center gap-3 px-1 mb-2.5">
-                      <div className="w-11 h-11 rounded-2xl clay-icon-sq flex items-center justify-center shrink-0">
-                        <IconComponent size={20} className="text-[#087A53]" />
-                      </div>
-                      <div className="min-w-0">
-                        <h2 className="font-heading text-lg sm:text-xl font-extrabold text-[#153E32] leading-tight truncate">
-                          {prog.shortName}
-                        </h2>
-                        <p className="text-xs font-semibold text-[#4A6B5F] truncate">
-                          {meta.shortSubtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className="px-1 text-xs sm:text-[13.5px] text-[#3B5E52] leading-relaxed line-clamp-3 mb-4">
-                      {prog.description}
-                    </p>
+            return (
+              <motion.article
+                key={prog.id}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 38, scale: 0.95 }
+                }
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.14, margin: "0px 0px -8% 0px" }}
+                transition={{
+                  duration: 0.72,
+                  delay: (idx % 3) * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="clay-card clay-card-hover p-3.5 sm:p-4 flex flex-col justify-between group will-change-[transform,opacity]"
+              >
+                <div>
+                  {/* Top Cover Image */}
+                  <div className="relative h-40 sm:h-44 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC] mb-3.5">
+                    <Image
+                      src={meta.coverImage}
+                      alt={prog.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center transition-transform duration-300 group-hover:scale-103"
+                    />
                   </div>
 
-                  {/* Bottom Action Row */}
-                  <div className="px-1 pt-3 border-t border-[#DCEAE3] flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-[#4A6B5F]">
-                      {prog.members.length} Pengurus
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectDivisionDetail(prog.id)}
-                      className="clay-btn-emerald px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer min-h-[38px]"
-                    >
-                      <span>Lihat program</span>
-                      <ArrowRight size={14} />
-                    </button>
+                  {/* Icon Squircle + Division Name + Subtitle */}
+                  <div className="flex items-center gap-3 px-1 mb-2.5">
+                    <div className="w-11 h-11 rounded-2xl clay-icon-sq flex items-center justify-center shrink-0">
+                      <IconComponent size={20} className="text-[#087A53]" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="font-heading text-lg sm:text-xl font-extrabold text-[#153E32] leading-tight truncate">
+                        {prog.shortName}
+                      </h2>
+                      <p className="text-xs font-semibold text-[#4A6B5F] truncate">
+                        {meta.shortSubtitle}
+                      </p>
+                    </div>
                   </div>
-                </article>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
+
+                  {/* Description */}
+                  <p className="px-1 text-xs sm:text-[13.5px] text-[#3B5E52] leading-relaxed line-clamp-3 mb-4">
+                    {prog.description}
+                  </p>
+                </div>
+
+                {/* Bottom Action Row */}
+                <div className="px-1 pt-3 border-t border-[#DCEAE3] flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#4A6B5F]">
+                    {prog.members.length} Pengurus
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectDivisionDetail(prog.id)}
+                    className="clay-btn-emerald px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer min-h-[38px]"
+                  >
+                    <span>Lihat program</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
       </section>
 
       {/* ── 3. RINCIAN PROGRAM DIVISI & TIM PELAKSANA (Matches 06_divisi_program.png) ── */}
@@ -372,19 +273,14 @@ export default function ProgramPage() {
             <span className="text-xs sm:text-sm font-extrabold text-[#153E32] px-2 shrink-0">
               Pilih Rincian Divisi:
             </span>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <div className="clay-pill-strip">
               {DIVISIONS.map((div) => {
                 const isSelected = activeDetailDivision.id === div.id;
                 return (
                   <button
                     key={div.id}
                     type="button"
-                    onClick={() => {
-                      setActiveDetailId(div.id);
-                      if (selectedFilter !== "Semua") {
-                        setSelectedFilter(div.shortName);
-                      }
-                    }}
+                    onClick={() => setActiveDetailId(div.id)}
                     className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer min-h-[38px] ${
                       isSelected
                         ? "clay-btn-emerald text-white"
@@ -573,43 +469,6 @@ export default function ProgramPage() {
                         </div>
                       );
                     })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Featured Program Card Below (Matches 06_divisi_program.png) */}
-              <div className="clay-card p-4 sm:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                  <div className="md:col-span-4">
-                    <div className="relative h-44 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC]">
-                      <Image
-                        src={activeMeta.coverImage}
-                        alt={activeMeta.featuredTitle}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover object-center"
-                      />
-                    </div>
-                  </div>
-                  <div className="md:col-span-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold clay-pill-mint mb-2">
-                        Fokus Kegiatan {activeDetailDivision.shortName}
-                      </span>
-                      <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#153E32] mb-1.5">
-                        {activeMeta.featuredTitle}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#3B5E52] leading-relaxed max-w-xl">
-                        {activeMeta.featuredDesc}
-                      </p>
-                    </div>
-                    <Link
-                      href="/agenda"
-                      className="clay-btn-emerald px-5 py-2.5 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center min-h-[40px]"
-                    >
-                      <span>Lihat jadwal</span>
-                      <ArrowRight size={14} />
-                    </Link>
                   </div>
                 </div>
               </div>

@@ -307,6 +307,33 @@ h1, h2, h3, h4, .font-heading {
   scrollbar-width: none;
 }
 
+/* Horizontal clay pill filter strip: keeps 3D bottom wall, drop shadow,
+   hover lift, active press, and focus ring completely unclipped. */
+.clay-pill-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  margin: -6px -8px -10px;
+  padding: 8px 8px 16px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.clay-pill-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .clay-pill-strip {
+    flex-wrap: wrap;
+    row-gap: 0.65rem;
+    overflow: visible;
+    margin: 0;
+    padding: 0 0 4px;
+  }
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
