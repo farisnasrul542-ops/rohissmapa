@@ -1,15 +1,21 @@
 /**
- * Utility Penguncian Gambar Lokal ke Server Web & Cloud CDN
- * Mengonversi gambar lokal / data URL / File ke URL CDN permanen
- * sehingga otomatis terkunci ke sistem web dan bisa dilihat di semua perangkat (HP & PC).
+ * Utility Penguncian Gambar Lokal ke Server Cloudflare Workers KV (/api/media/<id>)
+ * Mengonversi gambar lokal / data URL / File ke URL server permanen
+ * sehingga otomatis tersimpan di server dan bisa dilihat semua orang (HP & PC).
  */
 
 import { getAdminSessionToken } from "./adminAuth";
 
 export function dataUrlToBlob(dataUrl: string): Blob {
-  const arr = dataUrl.split(",");
-  const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
-  const bstr = atob(arr[1]);
+  const cleanUrl = dataUrl.split("#")[0] || dataUrl;
+  const commaIdx = cleanUrl.indexOf(",");
+  if (commaIdx === -1) {
+    throw new Error("Data URL gambar tidak valid");
+  }
+  const header = cleanUrl.slice(0, commaIdx);
+  const base64Part = cleanUrl.slice(commaIdx + 1);
+  const mime = header.match(/:(.*?);/)?.[1] || "image/jpeg";
+  const bstr = atob(base64Part);
   let n = bstr.length;
   const u8arr = new Uint8Array(n);
   while (n--) {
@@ -27,8 +33,7 @@ export async function uploadImageToWebSystem(
       ? dataUrlToBlob(fileOrDataUrl)
       : fileOrDataUrl;
 
-  const formData = new FormData();
-  formData.append("file", blob, fileName);
+  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_") || "upload.jpg";
 
   const endpoints = [
     "/api/upload-image",
@@ -41,43 +46,39 @@ export async function uploadImageToWebSystem(
     ? { Authorization: `Bearer ${token}` }
     : {};
 
-  for (const ep of endpoints) {
-    try {
-      const res = await fetch(ep, {
-        method: "POST",
-        headers: authHeaders,
-        credentials: "include",
-        body: formData,
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.ok && json?.url) {
-          return json.url;
+  let lastServerError = "";
+
+  // Retry up to 2 rounds against Worker server endpoints (stores permanently in Cloudflare AUTH_KV)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const ep of endpoints) {
+      try {
+        const formData = new FormData();
+        formData.append("file", blob, safeName);
+        const res = await fetch(ep, {
+          method: "POST",
+          headers: authHeaders,
+          credentials: "include",
+          body: formData,
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.ok && typeof json?.url === "string" && json.url) {
+            return json.url;
+          }
+        } else {
+          try {
+            const errJson = await res.json();
+            if (errJson?.error) lastServerError = String(errJson.error);
+          } catch {}
         }
-      }
-    } catch {}
+      } catch {}
+    }
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 400));
+    }
   }
 
-  // Direct fallback to freeimage.host
-  try {
-    const directForm = new FormData();
-    directForm.append("key", "6d207e02198a847aa98d0a2a901485a5");
-    directForm.append("action", "upload");
-    directForm.append("format", "json");
-    directForm.append("source", blob, fileName);
-
-    const directRes = await fetch("https://freeimage.host/api/1/upload", {
-      method: "POST",
-      body: directForm,
-    });
-    if (directRes.ok) {
-      const data = await directRes.json();
-      if (data?.image?.url) {
-        return data.image.url;
-      }
-    }
-  } catch {}
-
-  throw new Error("Gagal mengunci gambar ke CDN web");
+  throw new Error(
+    lastServerError || "Gagal menyimpan foto ke server web. Pastikan sesi login admin aktif."
+  );
 }
-

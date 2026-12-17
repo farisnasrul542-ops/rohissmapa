@@ -2092,8 +2092,8 @@ export default {
           };
 
           globalThis.__ROHIS_SHARED_STATE_V3__ = merged;
-          // Simpan permanen ke Cloudflare Workers KV (global lintas datacenter)
-          await edgeStorePut(CMS_KV_KEY, merged, 31536000, env, ctx);
+          // Simpan permanen tanpa kedaluwarsa (ttl = 0) ke Cloudflare Workers KV
+          await edgeStorePut(CMS_KV_KEY, merged, 0, env, ctx);
 
           if (cache) {
             try {
@@ -2130,11 +2130,37 @@ export default {
     }
 
     // 2.4. Endpoint Penyajian Media Permanen (/api/media/<id>)
-    if (url.pathname.startsWith("/api/media/") && request.method === "GET") {
+    if (
+      url.pathname.startsWith("/api/media/") &&
+      (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS")
+    ) {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+            "Access-Control-Max-Age": "86400",
+          },
+        });
+      }
       const mediaId = url.pathname.slice("/api/media/".length).trim();
       if (!/^[a-zA-Z0-9._-]{6,80}$/.test(mediaId)) {
         return new Response("Not Found", { status: 404 });
       }
+
+      const mediaCache = typeof caches !== "undefined" ? caches.default : null;
+      const mediaCacheReq = new Request(
+        `https://media-cache.rohis-sman4pwt.local/media/${encodeURIComponent(mediaId)}`,
+        { method: "GET" }
+      );
+      if (mediaCache && request.method === "GET") {
+        try {
+          const cachedMedia = await mediaCache.match(mediaCacheReq);
+          if (cachedMedia) return cachedMedia;
+        } catch {}
+      }
+
       const record = await edgeStoreGet(`media:${mediaId}`, env);
       if (!record || typeof record.base64 !== "string") {
         return new Response("Not Found", { status: 404 });
@@ -2145,16 +2171,25 @@ export default {
         for (let i = 0; i < binary.length; i++) {
           bytes[i] = binary.charCodeAt(i);
         }
-        return new Response(bytes, {
-          status: 200,
-          headers: {
-            "Content-Type": record.mime || "image/jpeg",
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "Cross-Origin-Resource-Policy": "cross-origin",
-            "Access-Control-Allow-Origin": "*",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
+        const mediaHeaders = {
+          "Content-Type": record.mime || "image/jpeg",
+          "Content-Length": String(bytes.byteLength),
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "Cross-Origin-Resource-Policy": "cross-origin",
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+        };
+        if (request.method === "HEAD") {
+          return new Response(null, { status: 200, headers: mediaHeaders });
+        }
+        const fullRes = new Response(bytes, { status: 200, headers: mediaHeaders });
+        if (mediaCache) {
+          try {
+            const p = mediaCache.put(mediaCacheReq, fullRes.clone());
+            if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p);
+          } catch {}
+        }
+        return fullRes;
       } catch {
         return new Response("Not Found", { status: 404 });
       }
@@ -2186,9 +2221,9 @@ export default {
         const upKey = `upload:${ip}`;
         const upLimit = await checkRateLimits(
           [upKey],
-          () => 20,
+          () => 150,
           env,
-          "Batas unggah foto tercapai (maksimal 20 foto per 15 menit). Coba lagi sebentar lagi."
+          "Batas unggah foto tercapai (maksimal 150 foto per 15 menit). Coba lagi sebentar lagi."
         );
         if (upLimit.blocked) {
           return jsonResponse({ ok: false, error: upLimit.message }, 429, request);
@@ -2249,7 +2284,7 @@ export default {
             );
           }
 
-          // Prioritas 1: Simpan permanen di Cloudflare Workers KV (anti gagal & tanpa ketergantungan pihak ketiga)
+          // Prioritas 1: Simpan permanen tanpa kedaluwarsa (ttl = 0) di Cloudflare Workers KV
           if (env && env.AUTH_KV && typeof env.AUTH_KV.put === "function") {
             try {
               const arrBuf = await file.arrayBuffer();
@@ -2280,11 +2315,15 @@ export default {
               await edgeStorePut(
                 `media:${mediaId}`,
                 { mime, base64, createdAt: Date.now() },
-                31536000,
+                0,
                 env,
                 ctx
               );
-              const publicMediaUrl = `https://rohissmapa.farisnasrul542.workers.dev/api/media/${mediaId}`;
+              const originHost =
+                url.hostname === "localhost" || url.hostname === "127.0.0.1"
+                  ? url.origin
+                  : "https://rohissmapa.farisnasrul542.workers.dev";
+              const publicMediaUrl = `${originHost}/api/media/${mediaId}`;
               return jsonResponse({ ok: true, url: publicMediaUrl }, 200, request);
             } catch {}
           }

@@ -152,14 +152,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         try {
           const parsed = JSON.parse(savedEvents);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const cleaned = parsed.map((e: any) => {
-              if (e.image && typeof e.image === "string" && e.image.startsWith("data:image/")) {
-                return { ...e, image: "https://iili.io/nP1Ssvp.jpg" };
-              }
-              return e;
-            });
-            setEvents(cleaned);
-            localStorage.setItem("rohis_admin_events", JSON.stringify(cleaned));
+            setEvents(parsed);
           }
         } catch {}
       }

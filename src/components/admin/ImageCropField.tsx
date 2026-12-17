@@ -66,6 +66,8 @@ export default function ImageCropField({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const latestCropRef = useRef<ImageCropConfig>(crop);
+  latestCropRef.current = crop;
   const dragStartRef = useRef<{
     clientX: number;
     clientY: number;
@@ -172,25 +174,25 @@ export default function ImageCropField({
 
     try {
       const dataUrl = await compressUploadedImageFile(file, 1280, 0.86);
-      // Langsung tampilkan dan masukkan foto baru ke form agar tidak tertimpa foto lama jika tombol Simpan cepat ditekan
+      const resetCrop: ImageCropConfig = { x: 50, y: 50, zoom: 1, fit: "cover" };
+      latestCropRef.current = resetCrop;
+      // Tampilkan langsung sambil diunggah ke server Cloudflare KV
       onChange(dataUrl);
       setIsStudioOpen(true);
 
-      setBakeFeedback("Sedang mengunci & mengunggah foto ke server web...");
+      setBakeFeedback("⏳ Sedang menyimpan foto ke server Cloudflare...");
       try {
         const finalUrl = await uploadImageToWebSystem(dataUrl, file.name || "upload.jpg");
-        onChange(finalUrl);
+        onChange(buildImageCropUrl(finalUrl, latestCropRef.current));
         setBakeFeedback(
-          "✓ Foto berhasil dikunci ke server web! Otomatis tampil di semua HP & PC."
+          "✓ Foto berhasil disimpan ke server! Bisa dilihat semua orang di HP & PC."
         );
-      } catch {
+      } catch (upErr: any) {
         setBakeFeedback(
-          isHeic
-            ? "✓ Foto iPhone (HEIC) siap disimpan! Klik tombol Simpan untuk menerbitkan."
-            : "✓ Foto siap disimpan! Klik tombol Simpan untuk menerbitkan."
+          `⚠️ ${upErr?.message || "Belum tersimpan ke server"}. Klik 'Simpan ke Server' untuk mencoba ulang.`
         );
       }
-      setTimeout(() => setBakeFeedback(null), 5000);
+      setTimeout(() => setBakeFeedback(null), 6000);
     } catch (err: any) {
       setBakeFeedback(err?.message || "Gagal memproses file gambar.");
     } finally {
@@ -235,6 +237,25 @@ export default function ImageCropField({
   };
 
   const isDataUrl = src.startsWith("data:image/");
+  const isServerStored = src.includes("/api/media/");
+
+  const handleRetryServerUpload = async () => {
+    if (!isDataUrl || isUploading) return;
+    setIsUploading(true);
+    setBakeFeedback("⏳ Sedang menyimpan foto ke server Cloudflare...");
+    try {
+      const finalUrl = await uploadImageToWebSystem(src, "retry-upload.jpg");
+      onChange(buildImageCropUrl(finalUrl, latestCropRef.current));
+      setBakeFeedback(
+        "✓ Foto berhasil disimpan permanen ke server! Bisa dilihat semua orang."
+      );
+    } catch (err: any) {
+      setBakeFeedback(err?.message || "Gagal mengunggah foto ke server.");
+    } finally {
+      setIsUploading(false);
+      setTimeout(() => setBakeFeedback(null), 5500);
+    }
+  };
 
   const frameSizeClass =
     heroPreview
@@ -277,6 +298,20 @@ export default function ImageCropField({
             </span>
 
             <div className="flex items-center gap-1.5">
+              {isServerStored && (
+                <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold">
+                  ✓ Tersimpan di Server
+                </span>
+              )}
+              {isDataUrl && !isUploading && (
+                <button
+                  type="button"
+                  onClick={handleRetryServerUpload}
+                  className="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold cursor-pointer"
+                >
+                  Simpan ke Server
+                </button>
+              )}
               {hasCustomCrop && (
                 <span className="px-2 py-0.5 rounded-md bg-emerald-950/10 text-emerald-950 border border-emerald-800/20 text-[10px] font-extrabold">
                   Posisi: {Math.round(crop.x)}%, {Math.round(crop.y)}% •{" "}

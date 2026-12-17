@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -14,6 +13,10 @@ import {
   CinematicStaggerItem,
 } from "@/components/ScrollAnimations";
 import { ABOUT_CONTENT, PEMBINA_WELCOME, SITE } from "@/lib/constants";
+import { DEFAULT_HOME_CMS, normalizeHomeCms } from "@/lib/homeCmsData";
+import { pullCloudSync } from "@/lib/cloudSync";
+import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
+import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import {
   BookOpen,
   Users,
@@ -53,8 +56,55 @@ export default function TentangPage() {
   const prefersReducedMotion = useReducedMotion();
   const [activeSubNav, setActiveSubNav] = useState("tentang-kami");
   const [activePembinaIdx, setActivePembinaIdx] = useState(0);
+  const [pembinaList, setPembinaList] = useState(PEMBINA_WELCOME.pembinaList);
+  const [aboutPhotoUrl, setAboutPhotoUrl] = useState("/images/dokumentasi-smapa.jpg");
 
-  const pembinaList = PEMBINA_WELCOME.pembinaList;
+  useEffect(() => {
+    const applyFromHomeCms = (rawCms: unknown) => {
+      const cms = normalizeHomeCms(rawCms || DEFAULT_HOME_CMS);
+      if (cms.about?.photoUrl) {
+        setAboutPhotoUrl(cms.about.photoUrl);
+      }
+      const p1 = cms.sambutan?.pembina1;
+      const p2 = cms.sambutan?.pembina2;
+      if (p1 && p2) {
+        setPembinaList([
+          {
+            id: "pembina-1",
+            name: p1.name,
+            role: p1.role,
+            image: p1.image,
+            tagColor: "emerald",
+            salamPembuka: p1.salamPembuka,
+            paragraphs: p1.paragraphs,
+            salamPenutup: p1.salamPenutup,
+          },
+          {
+            id: "pembina-2",
+            name: p2.name,
+            role: p2.role,
+            image: p2.image,
+            tagColor: "amber",
+            salamPembuka: p2.salamPembuka,
+            paragraphs: p2.paragraphs,
+            salamPenutup: p2.salamPenutup,
+          },
+        ]);
+      }
+    };
+
+    try {
+      const saved = localStorage.getItem("rohis_home_cms");
+      if (saved) applyFromHomeCms(JSON.parse(saved));
+    } catch {}
+
+    pullCloudSync().then((synced) => {
+      if (synced?.rohis_home_cms) {
+        applyFromHomeCms(synced.rohis_home_cms);
+      }
+    });
+  }, []);
+
   const activePembina = pembinaList[activePembinaIdx] || pembinaList[0];
 
   return (
@@ -135,12 +185,13 @@ export default function TentangPage() {
             {/* Group Photo Clay Frame */}
             <div className="clay-photo-frame p-2.5 flex-1 flex flex-col">
               <div className="relative aspect-[16/10] w-full flex-1 rounded-[18px] overflow-hidden bg-[#E5F2EC] min-h-[210px]">
-                <Image
-                  src="/images/dokumentasi-smapa.jpg"
+                <img
+                  src={formatGoogleDriveUrl(parseImageCrop(aboutPhotoUrl).src)}
                   alt="Keluarga Besar Rohis SMA Negeri 4 Purwokerto"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover object-center"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleGoogleDriveImageError(e, aboutPhotoUrl)}
+                  style={getImageCropStyle(aboutPhotoUrl)}
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
             </div>
@@ -293,12 +344,13 @@ export default function TentangPage() {
                 <div className="lg:col-span-5 flex flex-col sm:flex-row items-center gap-5">
                   <div className="relative w-36 h-40 sm:w-40 sm:h-44 rounded-[20px] overflow-hidden clay-photo-frame p-1.5 shrink-0">
                     <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-[#E5F2EC]">
-                      <Image
-                        src={activePembina.image}
+                      <img
+                        src={formatGoogleDriveUrl(parseImageCrop(activePembina.image).src)}
                         alt={activePembina.name}
-                        fill
-                        sizes="160px"
-                        className="object-cover object-top"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleGoogleDriveImageError(e, activePembina.image)}
+                        style={getImageCropStyle(activePembina.image)}
+                        className="w-full h-full object-cover object-top"
                       />
                     </div>
                   </div>
@@ -355,12 +407,13 @@ export default function TentangPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#E5F2EC] shrink-0">
-                        <Image
-                          src={pembina.image}
+                        <img
+                          src={formatGoogleDriveUrl(parseImageCrop(pembina.image).src)}
                           alt={pembina.name}
-                          fill
-                          sizes="48px"
-                          className="object-cover object-top"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleGoogleDriveImageError(e, pembina.image)}
+                          style={getImageCropStyle(pembina.image)}
+                          className="w-full h-full object-cover object-top"
                         />
                       </div>
                       <div className="min-w-0">
