@@ -63,6 +63,106 @@ const ALLOWED_CMS_KEYS = new Set([
   "updatedAt",
 ]);
 const CMS_KV_KEY = "cms:sync-v3";
+const MAX_RETENTION_YEARS = 5;
+const MAX_PENGURUS_PERIODS = 5;
+const RETENTION_MS = MAX_RETENTION_YEARS * 365.25 * 24 * 60 * 60 * 1000;
+const ID_MONTH_MAP = {
+  jan: 0, januari: 0, january: 0,
+  feb: 1, februari: 1, february: 1,
+  mar: 2, maret: 2, march: 2,
+  apr: 3, april: 3,
+  mei: 4, may: 4,
+  jun: 5, juni: 5, june: 5,
+  jul: 6, juli: 6, july: 6,
+  agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  okt: 9, oktober: 9, oct: 9, october: 9,
+  nov: 10, november: 10,
+  des: 11, desember: 11, dec: 11, december: 11,
+};
+
+function parseIndoDateMs(raw) {
+  if (!raw || typeof raw !== "string") return 0;
+  const s = raw.trim().toLowerCase();
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const dmyText = s.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (dmyText && dmyText[2] in ID_MONTH_MAP) {
+    return Date.UTC(Number(dmyText[3]), ID_MONTH_MAP[dmyText[2]], Number(dmyText[1]));
+  }
+  const dmySlash = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (dmySlash) return Date.UTC(Number(dmySlash[3]), Number(dmySlash[2]) - 1, Number(dmySlash[1]));
+  const ts = Date.parse(raw);
+  return Number.isNaN(ts) ? 0 : ts;
+}
+
+function collectMediaIds(node, out = new Set()) {
+  if (!node) return out;
+  if (typeof node === "string") {
+    const m = node.match(/\/api\/media\/([a-zA-Z0-9._-]{6,80})/);
+    if (m) out.add(m[1]);
+    return out;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) collectMediaIds(item, out);
+    return out;
+  }
+  if (typeof node === "object") {
+    for (const val of Object.values(node)) collectMediaIds(val, out);
+  }
+  return out;
+}
+
+/**
+ * Retensi Otomatis 5 Tahun:
+ * - Pengurus: simpan maksimal 5 periode terbaru (hapus periode terlama otomatis).
+ * - Agenda & Galeri: hapus item bertanggal > 5 tahun lalu (minimal sisakan 3 item terbaru).
+ */
+function applyFiveYearRetention(state) {
+  const now = Date.now();
+  const cutoff = now - RETENTION_MS;
+  const pruned = { periods: 0, events: 0, gallery: 0, media: 0 };
+
+  if (state.rohis_admin_pengurus && typeof state.rohis_admin_pengurus === "object") {
+    const keys = Object.keys(state.rohis_admin_pengurus).sort((a, b) => b.localeCompare(a));
+    if (keys.length > MAX_PENGURUS_PERIODS) {
+      const keep = new Set(keys.slice(0, MAX_PENGURUS_PERIODS));
+      const nextPengurus = {};
+      for (const k of keys) {
+        if (keep.has(k)) nextPengurus[k] = state.rohis_admin_pengurus[k];
+        else pruned.periods += 1;
+      }
+      state.rohis_admin_pengurus = nextPengurus;
+    }
+  }
+
+  const pruneDatedArray = (arr, minKeep = 3) => {
+    if (!Array.isArray(arr) || arr.length <= minKeep) return { list: arr, removed: 0 };
+    const kept = arr.filter((item) => {
+      const ts = parseIndoDateMs(item?.date);
+      return ts === 0 || ts >= cutoff;
+    });
+    if (kept.length >= minKeep) {
+      return { list: kept, removed: arr.length - kept.length };
+    }
+    const sorted = [...arr].sort((a, b) => parseIndoDateMs(b?.date) - parseIndoDateMs(a?.date));
+    return { list: sorted.slice(0, minKeep), removed: Math.max(0, arr.length - minKeep) };
+  };
+
+  if (Array.isArray(state.rohis_admin_events)) {
+    const res = pruneDatedArray(state.rohis_admin_events, 3);
+    state.rohis_admin_events = res.list;
+    pruned.events = res.removed;
+  }
+
+  if (Array.isArray(state.rohis_admin_gallery)) {
+    const res = pruneDatedArray(state.rohis_admin_gallery, 3);
+    state.rohis_admin_gallery = res.list;
+    pruned.gallery = res.removed;
+  }
+
+  return pruned;
+}
 const SAFE_DATA_IMAGE_RE =
   /^data:image\/(?:jpeg|jpg|png|webp|gif|avif);base64,[A-Za-z0-9+/=]+(?:#crop=[0-9.,a-z]+)?$/i;
 
@@ -2084,12 +2184,34 @@ export default {
             } catch {}
           }
 
+          const prevMediaIds = collectMediaIds(existing);
           const merged = {
             ...existing,
             ...filteredIncoming,
             schemaVersion: REQUIRED_SCHEMA_VERSION,
             updatedAt: Date.now(),
           };
+          const pruned = applyFiveYearRetention(merged);
+
+          // Bersihkan otomatis foto di KV yang sudah terhapus (manual atau kena retensi 5 tahun)
+          const activeMediaIds = collectMediaIds(merged);
+          for (const oldId of prevMediaIds) {
+            if (!activeMediaIds.has(oldId)) {
+              pruned.media += 1;
+              await edgeStoreDelete(`media:${oldId}`, env, ctx);
+              if (cache) {
+                try {
+                  const delP = cache.delete(
+                    new Request(
+                      `https://media-cache.rohis-sman4pwt.local/media/${encodeURIComponent(oldId)}`,
+                      { method: "GET" }
+                    )
+                  );
+                  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(delP);
+                } catch {}
+              }
+            }
+          }
 
           globalThis.__ROHIS_SHARED_STATE_V3__ = merged;
           // Simpan permanen tanpa kedaluwarsa (ttl = 0) ke Cloudflare Workers KV
@@ -2113,7 +2235,7 @@ export default {
           }
 
           return jsonResponse(
-            { ok: true, updatedAt: merged.updatedAt },
+            { ok: true, updatedAt: merged.updatedAt, pruned },
             200,
             request
           );
