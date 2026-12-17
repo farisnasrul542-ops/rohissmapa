@@ -23,6 +23,8 @@ export interface CloudSyncPayload {
   rohis_admin_gallery?: any;
   rohis_admin_aspirasi?: any;
   rohis_admin_announcement?: any;
+  rohis_admin_pengurus?: any;
+  rohis_admin_divisions?: any;
   updatedAt?: number;
 }
 
@@ -79,6 +81,10 @@ export async function pushCloudSync(partial: CloudSyncPayload): Promise<void> {
     if (savedAspirasi) fullSnapshot.rohis_admin_aspirasi = JSON.parse(savedAspirasi);
     const savedAnnouncement = localStorage.getItem("rohis_admin_announcement");
     if (savedAnnouncement) fullSnapshot.rohis_admin_announcement = JSON.parse(savedAnnouncement);
+    const savedPengurus = localStorage.getItem("rohis_admin_pengurus");
+    if (savedPengurus) fullSnapshot.rohis_admin_pengurus = JSON.parse(savedPengurus);
+    const savedDivisions = localStorage.getItem("rohis_admin_divisions");
+    if (savedDivisions) fullSnapshot.rohis_admin_divisions = JSON.parse(savedDivisions);
   } catch {}
 
   const payloadWithTime: CloudSyncPayload = {
@@ -137,6 +143,18 @@ export async function pullCloudSync(): Promise<CloudSyncPayload | null> {
         JSON.stringify(data.rohis_admin_announcement)
       );
     }
+    if (data.rohis_admin_pengurus && typeof data.rohis_admin_pengurus === "object") {
+      localStorage.setItem(
+        "rohis_admin_pengurus",
+        JSON.stringify(data.rohis_admin_pengurus)
+      );
+    }
+    if (Array.isArray(data.rohis_admin_divisions)) {
+      localStorage.setItem(
+        "rohis_admin_divisions",
+        JSON.stringify(data.rohis_admin_divisions)
+      );
+    }
     return data as CloudSyncPayload;
   };
 
@@ -153,7 +171,9 @@ export async function pullCloudSync(): Promise<CloudSyncPayload | null> {
             payload.rohis_home_cms ||
             payload.rohis_admin_events ||
             payload.rohis_admin_gallery ||
-            payload.rohis_admin_aspirasi
+            payload.rohis_admin_aspirasi ||
+            payload.rohis_admin_pengurus ||
+            payload.rohis_admin_divisions
           ) {
             return payload as CloudSyncPayload;
           }

@@ -29,35 +29,35 @@ interface GalleryRecord {
   imageUrl?: string;
 }
 
-const SUPPLEMENTAL_GALLERY_ITEMS: GalleryRecord[] = [
-  {
-    id: "gal-extra-1",
-    title: "ROHIS AKHDIR 38 SMA Negeri 4 Purwokerto",
-    category: "Kaderisasi",
-    date: "18 Oktober 2026",
-    description:
-      "Kebersamaan kader Rohis generasi ke-38 SMA Negeri 4 Purwokerto dalam mempererat ukhuwah dan syiar sekolah.",
-    image: "/images/rohis-akhdir-38.jpg",
-  },
-  {
-    id: "gal-extra-2",
-    title: "Sinergi Pengurus & Pembina Rohis SMAPA",
-    category: "Ukhuwah",
-    date: "20 Oktober 2026",
-    description:
-      "Dokumentasi keluarga besar pengurus Rohis SMAN 4 Purwokerto bersama guru pembina di lingkungan sekolah.",
-    image: "/images/dokumentasi-smapa.jpg",
-  },
-  {
-    id: "gal-extra-3",
-    title: "Kegiatan Syiar & Pembinaan Musholla Al-Ikhlas",
-    category: "Syiar Sekolah",
-    date: "08 November 2026",
-    description:
-      "Pelaksanaan musyawarah dan pembinaan rutin kader pelajar di Musholla Al-Ikhlas SMAN 4 Purwokerto.",
-    image: "/images/event-3.jpg",
-  },
-];
+const ID_MONTHS: Record<string, number> = {
+  jan: 0, januari: 0, january: 0,
+  feb: 1, februari: 1, february: 1,
+  mar: 2, maret: 2, march: 2,
+  apr: 3, april: 3,
+  mei: 4, may: 4,
+  jun: 5, juni: 5, june: 5,
+  jul: 6, juli: 6, july: 6,
+  agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  okt: 9, oktober: 9, oct: 9, october: 9,
+  nov: 10, november: 10,
+  des: 11, desember: 11, dec: 11, december: 11,
+};
+
+function parseGalleryDateTs(raw?: string): number {
+  if (!raw) return 0;
+  const s = raw.trim().toLowerCase();
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const dmyText = s.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (dmyText && dmyText[2] in ID_MONTHS) {
+    return Date.UTC(Number(dmyText[3]), ID_MONTHS[dmyText[2]], Number(dmyText[1]));
+  }
+  const dmySlash = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (dmySlash) return Date.UTC(Number(dmySlash[3]), Number(dmySlash[2]) - 1, Number(dmySlash[1]));
+  const parsed = Date.parse(raw);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
 
 export default function GaleriPage() {
   const prefersReducedMotion = useReducedMotion();
@@ -78,7 +78,7 @@ export default function GaleriPage() {
         const saved = localStorage.getItem("rohis_admin_gallery");
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             setGalleryList(parsed);
           }
         }
@@ -86,25 +86,17 @@ export default function GaleriPage() {
     });
 
     pullCloudSync().then((synced) => {
-      if (
-        Array.isArray(synced?.rohis_admin_gallery) &&
-        synced.rohis_admin_gallery.length > 0
-      ) {
+      if (Array.isArray(synced?.rohis_admin_gallery)) {
         setGalleryList(synced.rohis_admin_gallery);
       }
     });
   }, []);
 
-  // Combine actual CMS/GALLERY_DATA items with supplemental real public/images photos so 6 cards are shown when default
+  // Strictly mirror gallery items managed in Admin Panel, sorted newest date first
   const displayGallery = useMemo(() => {
-    if (galleryList.length >= 6) return galleryList;
-    const existingTitles = new Set(
-      galleryList.map((item) => (item.title || "").toLowerCase())
+    return [...galleryList].sort(
+      (a, b) => parseGalleryDateTs(b.date) - parseGalleryDateTs(a.date)
     );
-    const extras = SUPPLEMENTAL_GALLERY_ITEMS.filter(
-      (item) => !existingTitles.has(item.title.toLowerCase())
-    );
-    return [...galleryList, ...extras];
   }, [galleryList]);
 
   const categories = useMemo(() => {
@@ -121,23 +113,6 @@ export default function GaleriPage() {
     if (activeCategory === "Semua") return displayGallery;
     return displayGallery.filter((item) => item.category === activeCategory);
   }, [displayGallery, activeCategory]);
-
-  // Featured horizontal highlight cards (Matches 10_galeri_penutup.png)
-  const featuredHighlights = useMemo(() => {
-    const menolong =
-      displayGallery.find((i) =>
-        (i.title || "").toLowerCase().includes("menolong")
-      ) || displayGallery[1] || displayGallery[0];
-    const ukhuwah =
-      displayGallery.find((i) =>
-        (i.title || "").toLowerCase().includes("sinergi")
-      ) ||
-      displayGallery.find((i) =>
-        (i.title || "").toLowerCase().includes("muskerta")
-      ) ||
-      displayGallery[0];
-    return [menolong, ukhuwah].filter(Boolean);
-  }, [displayGallery]);
 
   useEffect(() => {
     if (!selectedPhoto) return;
@@ -215,10 +190,10 @@ export default function GaleriPage() {
         </div>
       </section>
 
-      {/* ── 2. 3-COLUMN CLAY PHOTO CARDS GRID (Matches 09_galeri_dokumentasi.png) ── */}
+      {/* ── 2. WIDE HORIZONTAL CLAY PHOTO CARDS LIST ── */}
       <section
         aria-label="Koleksi Dokumentasi Kegiatan"
-        className="py-4 sm:py-6 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1"
+        className="py-4 sm:py-6 pb-12 sm:pb-16 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -234,152 +209,93 @@ export default function GaleriPage() {
               duration: prefersReducedMotion ? 0.05 : 0.18,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+            className="space-y-6"
           >
-            {filteredGallery.map((item: GalleryRecord, idx: number) => {
-              const rawImg = getRawImg(item);
-              return (
-                <article
-                  key={item.id || idx}
-                  onClick={() => setSelectedPhoto(item)}
-                  className="clay-card clay-card-hover p-3.5 sm:p-4 flex flex-col justify-between cursor-pointer group"
-                >
-                  <div>
-                    <div className="relative h-48 sm:h-52 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC] mb-3.5">
-                      <img
-                        src={parseImageCrop(rawImg).src}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => handleGoogleDriveImageError(e, rawImg)}
-                        style={getImageCropStyle(rawImg)}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
-                      />
+            {filteredGallery.length === 0 ? (
+              <div className="clay-card p-10 text-center text-sm text-[#4A6B5F]">
+                Belum ada dokumentasi foto pada kategori ini.
+              </div>
+            ) : (
+              filteredGallery.map((item: GalleryRecord, idx: number) => {
+                const rawImg = getRawImg(item);
+                return (
+                  <motion.article
+                    key={item.id || idx}
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 28, scale: 0.98 }
+                    }
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.14, margin: "0px 0px -6% 0px" }}
+                    transition={{
+                      duration: 0.65,
+                      delay: Math.min(idx, 3) * 0.06,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    onClick={() => setSelectedPhoto(item)}
+                    className="clay-card clay-card-hover p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center cursor-pointer group will-change-[transform,opacity]"
+                  >
+                    {/* Left Large Rounded Image */}
+                    <div className="lg:col-span-6">
+                      <div className="relative aspect-[16/10] w-full rounded-[18px] overflow-hidden bg-[#E5F2EC]">
+                        <img
+                          src={parseImageCrop(rawImg).src}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleGoogleDriveImageError(e, rawImg)}
+                          style={getImageCropStyle(rawImg)}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
+                        />
+                      </div>
                     </div>
 
-                    <div className="px-1">
-                      <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#153E32] group-hover:text-[#087A53] transition-colors leading-snug mb-1.5 line-clamp-2">
-                        {item.title}
-                      </h2>
-
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#4A6B5F] mb-2">
-                        <Calendar
-                          size={13}
-                          className="text-[#087A53] shrink-0"
-                        />
+                    {/* Right Details */}
+                    <div className="lg:col-span-6 flex flex-col justify-center text-left px-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-[#4A6B5F] mb-2">
+                        <Calendar size={15} className="text-[#087A53] shrink-0" />
                         <span>{item.date}</span>
                         {item.category && (
                           <>
                             <span>•</span>
-                            <span className="text-[#087A53] font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold clay-pill-mint">
                               {item.category}
                             </span>
                           </>
                         )}
                       </div>
 
-                      <p className="text-xs sm:text-[13px] text-[#3B5E52] leading-relaxed line-clamp-2 mb-4">
+                      <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#153E32] group-hover:text-[#087A53] transition-colors leading-snug mb-3">
+                        {item.title}
+                      </h2>
+
+                      <p className="text-xs sm:text-[15px] text-[#3B5E52] leading-relaxed mb-5">
                         {item.description || item.caption}
                       </p>
-                    </div>
-                  </div>
 
-                  <div className="px-1 pt-2 border-t border-[#DCEAE3] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedPhoto(item);
-                      }}
-                      className="clay-btn-emerald px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer min-h-[38px]"
-                    >
-                      <span>Lihat foto</span>
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                      <div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedPhoto(item);
+                          }}
+                          className="clay-btn-emerald px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer min-h-[42px]"
+                        >
+                          <span>Lihat foto</span>
+                          <ArrowRight size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })
+            )}
           </motion.div>
         </AnimatePresence>
       </section>
 
-      {/* ── 3. WIDE HORIZONTAL FEATURED DOCUMENTATION CARDS (Matches 10_galeri_penutup.png) ── */}
-      {featuredHighlights.length > 0 && (
-        <section
-          aria-label="Sorotan Dokumentasi Utama"
-          className="py-8 sm:py-10 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6"
-        >
-          {featuredHighlights.map((highlight: GalleryRecord, idx: number) => {
-            const rawImg = getRawImg(highlight);
-            return (
-              <CinematicReveal
-                key={`highlight-${highlight.id || idx}`}
-                direction="up"
-                delay={0.08}
-              >
-                <article
-                  onClick={() => setSelectedPhoto(highlight)}
-                  className="clay-card clay-card-hover p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center cursor-pointer group"
-                >
-                  {/* Left Large Rounded Image */}
-                  <div className="lg:col-span-6">
-                    <div className="relative aspect-[16/10] w-full rounded-[18px] overflow-hidden bg-[#E5F2EC]">
-                      <img
-                        src={parseImageCrop(rawImg).src}
-                        alt={highlight.title}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => handleGoogleDriveImageError(e, rawImg)}
-                        style={getImageCropStyle(rawImg)}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Right Details */}
-                  <div className="lg:col-span-6 flex flex-col justify-center text-left px-1">
-                    <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#4A6B5F] mb-2">
-                      <Calendar size={15} className="text-[#087A53] shrink-0" />
-                      <span>{highlight.date}</span>
-                      {highlight.category && (
-                        <>
-                          <span>•</span>
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold clay-pill-mint">
-                            {highlight.category}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#153E32] group-hover:text-[#087A53] transition-colors leading-snug mb-3">
-                      {highlight.title}
-                    </h2>
-
-                    <p className="text-xs sm:text-[15px] text-[#3B5E52] leading-relaxed mb-5">
-                      {highlight.description || highlight.caption}
-                    </p>
-
-                    <div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedPhoto(highlight);
-                        }}
-                        className="clay-btn-emerald px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer min-h-[42px]"
-                      >
-                        <span>Lihat foto</span>
-                        <ArrowRight size={15} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              </CinematicReveal>
-            );
-          })}
-        </section>
-      )}
-
-      {/* ── 4. CLAY PHOTO DETAIL MODAL ── */}
+      {/* ── 3. CLAY PHOTO DETAIL MODAL ── */}
       <AnimatePresence>
         {selectedPhoto && (
           <div

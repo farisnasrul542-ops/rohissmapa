@@ -8,17 +8,10 @@ import {
   ChevronDown,
   Home,
   LogOut,
-  Settings,
 } from "lucide-react";
 import { logoutAdmin, getStoredAdminUsername } from "@/lib/adminAuth";
 
-interface AdminTopbarProps {
-  onOpenAccountModal: () => void;
-}
-
-export default function AdminTopbar({
-  onOpenAccountModal,
-}: AdminTopbarProps) {
+export default function AdminTopbar() {
   const pathname = usePathname();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [adminUsername, setAdminUsername] = useState("admin");
@@ -48,27 +41,29 @@ export default function AdminTopbar({
 
   const getBreadcrumb = () => {
     switch (pathname) {
-      case "/admin":
-        return { parent: null, current: "Dashboard" };
       case "/admin/content/home":
-        return { parent: "Panel Admin", current: "Editor Beranda" };
+        return "Editor Beranda";
       case "/admin/agenda":
-        return { parent: "Panel Admin", current: "Manajemen Agenda" };
+        return "Manajemen Agenda";
       case "/admin/galeri":
-        return { parent: "Panel Admin", current: "Dokumentasi & Galeri" };
+        return "Dokumentasi & Galeri";
+      case "/admin/anggota":
+        return "Anggota & Pengurus";
+      case "/admin/divisi":
+        return "Divisi & Program";
       case "/admin/pengumuman":
-        return { parent: "Panel Admin", current: "Pengumuman & Pembina" };
+        return "Pengumuman & Pembina";
       default:
-        return { parent: "Panel Admin", current: "Admin SMAPA" };
+        return "Editor Beranda";
     }
   };
 
-  const breadcrumb = getBreadcrumb();
+  const currentPage = getBreadcrumb();
 
   return (
     <header className="admin-topbar sticky z-30 backdrop-blur-md flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 rounded-xl lg:hidden">
+        <Link href="/admin/content/home" className="flex min-w-0 items-center gap-2.5 rounded-xl lg:hidden">
           <span className="admin-icon grid size-8 shrink-0 place-items-center rounded-[10px]">
             <Image src="/images/logo-transparent.png" alt="" width={24} height={24} className="size-6 object-contain" />
           </span>
@@ -80,28 +75,17 @@ export default function AdminTopbar({
 
         <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs font-medium text-slate-500 lg:flex">
           <Link
-            href="/admin"
+            href="/admin/content/home"
             className="flex items-center gap-1.5 hover:text-slate-800 transition-colors"
           >
             <Home size={15} className="text-slate-500" />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span className="hidden sm:inline">Panel Admin</span>
           </Link>
 
-          {breadcrumb.parent && (
-            <>
-              <span className="text-slate-300">/</span>
-              <span className="text-slate-600 hidden sm:inline">{breadcrumb.parent}</span>
-            </>
-          )}
-
-          {breadcrumb.current !== "Dashboard" && (
-            <>
-              <span className="text-slate-300">/</span>
-              <span className="font-semibold text-slate-800">
-                {breadcrumb.current}
-              </span>
-            </>
-          )}
+          <span className="text-slate-300">/</span>
+          <span className="font-semibold text-slate-800">
+            {currentPage}
+          </span>
         </nav>
       </div>
 
@@ -148,18 +132,6 @@ export default function AdminTopbar({
                   Administrator &bull; ROHIS SMAPA
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileDropdownOpen(false);
-                  onOpenAccountModal();
-                }}
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer text-left"
-              >
-                <Settings size={14} className="text-slate-400" />
-                <span>Pengaturan Akun</span>
-              </button>
 
               <button
                 type="button"

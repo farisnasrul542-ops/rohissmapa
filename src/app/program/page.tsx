@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -10,7 +10,15 @@ import {
   ScrollProgressBar,
   CinematicReveal,
 } from "@/components/ScrollAnimations";
-import { DIVISIONS, SITE } from "@/lib/constants";
+import { SITE } from "@/lib/constants";
+import {
+  DivisionCmsItem,
+  DEFAULT_DIVISIONS_CMS,
+  normalizeDivisionsCms,
+} from "@/lib/divisionCmsData";
+import { pullCloudSync } from "@/lib/cloudSync";
+import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
+import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import {
   CheckCircle2,
   Users,
@@ -35,66 +43,6 @@ const DIVISION_ICONS: Record<string, React.ElementType> = {
   Building,
 };
 
-const DIVISION_META: Record<
-  string,
-  {
-    shortSubtitle: string;
-    coverImage: string;
-    featuredTitle: string;
-    featuredDesc: string;
-  }
-> = {
-  bph: {
-    shortSubtitle: "Badan Pengurus Harian",
-    coverImage: "/images/dokumentasi-muskerta.jpg",
-    featuredTitle: "Musyawarah Kerja Anggota (MUSKERTA) & Pleno Evaluasi",
-    featuredDesc:
-      "Perumusan grand design dakwah sekolah, koordinasi lintas divisi, tata kelola kesekretariatan, dan transparansi kas organisasi.",
-  },
-  pendidikan: {
-    shortSubtitle: "Pendidikan & Evaluasi",
-    coverImage: "/images/dokumentasi-smapa.jpg",
-    featuredTitle: "Bimbingan Tahsin Al-Qur'an & Tadarus Pagi",
-    featuredDesc:
-      "Pembinaan pemahaman fiqih ibadah, gerakan shalat dhuha dan tadarus pagi, serta evaluasi pembelajaran keislaman pelajar SMAPA.",
-  },
-  dakwah: {
-    shortSubtitle: "Dakwah & Syiar Islam",
-    coverImage: "/images/dokumentasi-smapa.jpg",
-    featuredTitle: "Kajian Rutin Jumat, Keputrian & PHBI Sekolah",
-    featuredDesc:
-      "Menggerakkan syiar Islam yang ramah di SMA Negeri 4 Purwokerto lewat kajian mingguan, kultum dzuhur, keputrian muslimah, dan PHBI.",
-  },
-  kaderisasi: {
-    shortSubtitle: "Kaderisasi & SDM",
-    coverImage: "/images/rohis-akhdir-38.jpg",
-    featuredTitle: "Latihan Dasar Kepemimpinan Rohis (LDKR) & Mentoring",
-    featuredDesc:
-      "Regenerasi kepemimpinan kader, Masa Ta'aruf Anggota Baru (MTA), dan lingkaran halaqah mentoring pekanan.",
-  },
-  humas: {
-    shortSubtitle: "Hubungan Masyarakat",
-    coverImage: "/images/galeri-sman4-menolong.jpg",
-    featuredTitle: "SMAN 4 Menolong & Jejaring Ukhuwah Antarsekolah",
-    featuredDesc:
-      "Sinergi kegiatan bersama OSIS-MPK, silaturahmi FKMI se-Banyumas, serta aksi bakti sosial dan santunan kemanusiaan.",
-  },
-  perpusmed: {
-    shortSubtitle: "Perpustakaan & Media",
-    coverImage: "/images/galeri-item-3.jpg",
-    featuredTitle: "Publikasi Syiar Digital & Pojok Literasi Musholla",
-    featuredDesc:
-      "Pengelolaan perpustakaan islami Musholla Al-Ikhlas, penerbitan mading dakwah, serta dokumentasi kreatif seluruh kegiatan.",
-  },
-  sarpras: {
-    shortSubtitle: "Sarana & Prasarana",
-    coverImage: "/images/event-3.jpg",
-    featuredTitle: "Kemakmuran & Inventaris Musholla Al-Ikhlas",
-    featuredDesc:
-      "Pemeliharaan kebersihan ruang ibadah, peremajaan mushaf Al-Qur'an dan perlengkapan shalat, serta kesiapan logistik acara.",
-  },
-};
-
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -106,18 +54,56 @@ function getInitials(name: string) {
 
 export default function ProgramPage() {
   const prefersReducedMotion = useReducedMotion();
+  const [divisions, setDivisions] = useState<DivisionCmsItem[]>(DEFAULT_DIVISIONS_CMS);
+  const [activePeriodLabel, setActivePeriodLabel] = useState<string>(SITE.period);
   const [activeDetailId, setActiveDetailId] = useState<string>("pendidikan");
+
+  useEffect(() => {
+    const pickNewestPeriod = (pengurusMap: unknown) => {
+      if (!pengurusMap || typeof pengurusMap !== "object") return;
+      const entries = Object.entries(pengurusMap as Record<string, unknown[]>);
+      const newest = entries
+        .filter(([, list]) => Array.isArray(list) && list.length > 0)
+        .map(([k]) => k)
+        .sort((a, b) => b.localeCompare(a))[0];
+      if (newest) setActivePeriodLabel(newest);
+    };
+
+    try {
+      const saved = localStorage.getItem("rohis_admin_divisions");
+      if (saved) {
+        setDivisions(normalizeDivisionsCms(JSON.parse(saved)));
+      }
+      const savedPengurus = localStorage.getItem("rohis_admin_pengurus");
+      if (savedPengurus) {
+        pickNewestPeriod(JSON.parse(savedPengurus));
+      }
+    } catch {}
+
+    pullCloudSync().then((synced) => {
+      if (
+        synced?.rohis_admin_divisions &&
+        Array.isArray(synced.rohis_admin_divisions) &&
+        synced.rohis_admin_divisions.length > 0
+      ) {
+        setDivisions(normalizeDivisionsCms(synced.rohis_admin_divisions));
+      }
+      if (synced?.rohis_admin_pengurus) {
+        pickNewestPeriod(synced.rohis_admin_pengurus);
+      }
+    });
+  }, []);
 
   const activeDetailDivision = useMemo(() => {
     return (
-      DIVISIONS.find((d) => d.id === activeDetailId) ||
-      DIVISIONS[1] ||
-      DIVISIONS[0]
+      divisions.find((d) => d.id === activeDetailId) ||
+      divisions[1] ||
+      divisions[0] ||
+      DEFAULT_DIVISIONS_CMS[0]
     );
-  }, [activeDetailId]);
+  }, [divisions, activeDetailId]);
 
-  const activeMeta =
-    DIVISION_META[activeDetailDivision.id] || DIVISION_META.pendidikan;
+  const activeCover = parseImageCrop(activeDetailDivision.coverImage);
 
   const handleSelectDivisionDetail = (divId: string) => {
     setActiveDetailId(divId);
@@ -146,10 +132,10 @@ export default function ProgramPage() {
               className="lg:col-span-7"
             >
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-[#153E32] tracking-tight leading-[1.1] mb-2">
-                7 Pilar Divisi & Program Kerja
+                {divisions.length} Pilar Divisi & Program Kerja
               </h1>
               <p className="text-xs sm:text-sm font-bold text-[#087A53] mb-3">
-                Rohis SMAPA • Masa Bakti {SITE.period}
+                Rohis SMAPA • Masa Bakti {activePeriodLabel}
               </p>
               <p className="text-sm sm:text-base text-[#3B5E52] leading-relaxed max-w-2xl">
                 Rancangan kegiatan dan pembagian peran pengurus untuk mendukung
@@ -185,11 +171,11 @@ export default function ProgramPage() {
         aria-label="Daftar Divisi Rohis SMAPA"
         className="py-4 sm:py-6 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 w-full"
       >
-        {/* 6 Division Summary Cards Grid (3-col Desktop, 2-col Mobile/Tablet) */}
+        {/* Division Summary Cards Grid (3-col Desktop, 2-col Mobile/Tablet) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {DIVISIONS.map((prog, idx) => {
+          {divisions.map((prog, idx) => {
             const IconComponent = DIVISION_ICONS[prog.icon] || Layers;
-            const meta = DIVISION_META[prog.id] || DIVISION_META.bph;
+            const { src: rawCover } = parseImageCrop(prog.coverImage);
 
             return (
               <motion.article
@@ -211,12 +197,13 @@ export default function ProgramPage() {
                 <div>
                   {/* Top Cover Image */}
                   <div className="relative h-40 sm:h-44 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC] mb-3.5">
-                    <Image
-                      src={meta.coverImage}
+                    <img
+                      src={formatGoogleDriveUrl(rawCover)}
                       alt={prog.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-center transition-transform duration-300 group-hover:scale-103"
+                      style={getImageCropStyle(prog.coverImage)}
+                      onError={handleGoogleDriveImageError}
+                      className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-103"
+                      loading="lazy"
                     />
                   </div>
 
@@ -230,7 +217,7 @@ export default function ProgramPage() {
                         {prog.shortName}
                       </h2>
                       <p className="text-xs font-semibold text-[#4A6B5F] truncate">
-                        {meta.shortSubtitle}
+                        {prog.shortSubtitle}
                       </p>
                     </div>
                   </div>
@@ -274,7 +261,7 @@ export default function ProgramPage() {
               Pilih Rincian Divisi:
             </span>
             <div className="clay-pill-strip">
-              {DIVISIONS.map((div) => {
+              {divisions.map((div) => {
                 const isSelected = activeDetailDivision.id === div.id;
                 return (
                   <button
@@ -325,7 +312,7 @@ export default function ProgramPage() {
                     </p>
                   </div>
                   <span className="clay-pill-mint px-3.5 py-1.5 rounded-full text-xs font-bold self-start sm:self-auto">
-                    Masa Bakti {SITE.period}
+                    Masa Bakti {activePeriodLabel}
                   </span>
                 </div>
 
@@ -335,12 +322,12 @@ export default function ProgramPage() {
                   <div className="lg:col-span-4 flex flex-col">
                     <div className="clay-photo-frame p-2 flex-1 flex flex-col">
                       <div className="relative aspect-[4/3] lg:aspect-auto lg:flex-1 w-full rounded-[16px] overflow-hidden bg-[#E5F2EC] min-h-[200px]">
-                        <Image
-                          src={activeMeta.coverImage}
+                        <img
+                          src={formatGoogleDriveUrl(activeCover.src)}
                           alt={activeDetailDivision.name}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 33vw"
-                          className="object-cover object-center"
+                          style={getImageCropStyle(activeDetailDivision.coverImage)}
+                          onError={handleGoogleDriveImageError}
+                          className="w-full h-full object-cover object-center"
                         />
                       </div>
                     </div>

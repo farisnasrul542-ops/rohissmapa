@@ -1,58 +1,45 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Sparkles,
-  BarChart3,
   BookOpen,
   GraduationCap,
   Calendar,
   ImageIcon,
-  Send,
-  Sliders,
   Save,
   RotateCcw,
   ExternalLink,
   Eye,
   Plus,
   Trash2,
-  CheckCircle2,
-  AlertCircle,
-  Quote,
-  ShieldCheck,
-  Building,
-  MapPin,
-  HelpCircle,
   Layers,
 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
 import { HomeCmsData, DEFAULT_HOME_CMS, normalizeHomeCms } from "@/lib/homeCmsData";
-import { formatGoogleDriveUrl } from "@/lib/driveUtils";
 import { pushCloudSync } from "@/lib/cloudSync";
+import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 import ImageCropField from "@/components/admin/ImageCropField";
 
 type SubnavTab =
   | "hero"
-  | "stats"
   | "about"
   | "sambutan"
   | "agenda"
   | "gallery"
-  | "closing"
-  | "directory"
-  | "sections";
+  | "directory";
 
 export default function HomeCmsEditorPage() {
   const { homeCms, updateHomeCms, resetHomeCms } = useAdmin();
+  const publicSiteUrl = usePublicSiteUrl();
 
   // Local draft state for editing before saving - always normalized with defaults
   const [draft, setDraft] = useState<HomeCmsData>(() => normalizeHomeCms(homeCms));
   const [activeTab, setActiveTab] = useState<SubnavTab>("hero");
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
-  const [activePembinaTab, setActivePembinaTab] = useState<1 | 2>(1);
+  const [activePembinaTab, setActivePembinaTab] = useState<"all" | 1 | 2>("all");
 
   // Sync draft whenever context updates, ensuring full normalization
   useEffect(() => {
@@ -131,13 +118,10 @@ export default function HomeCmsEditorPage() {
 
   // Helper updater functions with safe spread
   const updateHero = (field: keyof HomeCmsData["hero"], val: string) => {
-    setDraft((raw) => {
-      const prev = normalizeHomeCms(raw);
-      return {
-        ...prev,
-        hero: { ...prev.hero, [field]: val },
-      };
-    });
+    setDraft((prev) => ({
+      ...prev,
+      hero: { ...prev.hero, [field]: val },
+    }));
     markChanged();
   };
 
@@ -174,41 +158,13 @@ export default function HomeCmsEditorPage() {
     markChanged();
   };
 
-  const updateClosing = (field: keyof HomeCmsData["closing"], val: string) => {
-    setDraft((raw) => {
-      const prev = normalizeHomeCms(raw);
-      return {
-        ...prev,
-        closing: { ...prev.closing, [field]: val },
-      };
-    });
-    markChanged();
-  };
-
-  const toggleSection = (key: keyof HomeCmsData["sections"]) => {
-    setDraft((raw) => {
-      const prev = normalizeHomeCms(raw);
-      return {
-        ...prev,
-        sections: {
-          ...prev.sections,
-          [key]: !prev.sections[key],
-        },
-      };
-    });
-    markChanged();
-  };
-
   const subnavItems: Array<{ id: SubnavTab; label: string; icon: any }> = [
     { id: "hero", label: "Hero", icon: Sparkles },
-    { id: "stats", label: "Statistik", icon: BarChart3 },
     { id: "about", label: "Tentang Kami", icon: BookOpen },
     { id: "sambutan", label: "Sambutan Pembina", icon: GraduationCap },
     { id: "agenda", label: "Agenda", icon: Calendar },
     { id: "gallery", label: "Galeri", icon: ImageIcon },
-    { id: "closing", label: "Ajakan Bergabung", icon: Send },
     { id: "directory", label: "Direktori Layanan", icon: Layers },
-    { id: "sections", label: "Konfigurasi Seksi", icon: Sliders },
   ];
 
   const agenda = draft?.agenda || DEFAULT_HOME_CMS.agenda;
@@ -216,82 +172,73 @@ export default function HomeCmsEditorPage() {
   const hero = draft?.hero || DEFAULT_HOME_CMS.hero;
   const about = draft?.about || DEFAULT_HOME_CMS.about;
   const sambutan = draft?.sambutan || DEFAULT_HOME_CMS.sambutan;
-  const closing = draft?.closing || DEFAULT_HOME_CMS.closing;
   const directory = draft?.directory || DEFAULT_HOME_CMS.directory!;
-  const stats = draft?.stats || DEFAULT_HOME_CMS.stats;
-  const sections = draft?.sections || DEFAULT_HOME_CMS.sections;
 
   return (
-    <div className="space-y-6 pb-28">
-      {/* Top Header Card */}
-      <div className="admin-surface bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#d7f0e3] text-[#006d44]">
+    <div className="space-y-5 sm:space-y-6 pb-40 lg:pb-28">
+      {/* Top Header Row (Matches Editorial Clay Mockup) */}
+      <div className="admin-editor-heading flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-bold text-slate-900 tracking-tight">
               Editor Beranda
-            </span>
-            <span className="text-[10.5px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              Live Home CMS
-            </span>
+            </h1>
             {hasChanges && (
-              <span className="text-[10.5px] font-semibold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 animate-pulse">
-                &bull; Perubahan belum disimpan
+              <span className="hidden sm:inline-flex text-[10.5px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 animate-pulse">
+                &bull; Belum disimpan
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Editor Konten Beranda
-          </h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Sesuaikan konten dan tampilan halaman beranda website publik ROHIS SMAPA. Seluruh perubahan yang disimpan akan otomatis tersinkronisasi ke web publik.
+          <p className="hidden lg:block text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+            Sesuaikan konten halaman beranda website publik ROHIS SMAPA. Perubahan tersinkron otomatis saat disimpan.
           </p>
         </div>
 
-        {/* Top Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        {/* Top Actions: Tactile Clay Icon Buttons */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition-all cursor-pointer"
-            title="Kembalikan ke konfigurasi awal"
+            className="admin-editor-action-btn flex w-11 h-11 lg:w-auto lg:px-4 justify-center items-center gap-2 text-xs font-semibold cursor-pointer"
+            title="Reset ke konfigurasi awal"
+            aria-label="Reset Default"
           >
-            <RotateCcw size={13} />
-            <span>Reset Default</span>
+            <RotateCcw size={16} />
+            <span className="hidden lg:inline">Reset Default</span>
           </button>
 
-          <Link
-            href="/"
+          <a
+            href={publicSiteUrl}
             target="_blank"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-all"
+            rel="noopener noreferrer"
+            className="admin-editor-action-btn flex w-11 h-11 lg:w-auto lg:px-4 justify-center items-center gap-2 text-xs font-semibold"
+            title="Pratinjau Beranda"
+            aria-label="Pratinjau Beranda"
           >
-            <Eye size={13} className="text-slate-500" />
-            <span>Pratinjau Beranda</span>
-            <ExternalLink size={11} className="text-slate-400" />
-          </Link>
+            <Eye size={17} />
+            <span className="hidden lg:inline">Pratinjau</span>
+            <ExternalLink size={12} className="hidden lg:block opacity-60" />
+          </a>
 
           <button
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#007a4d] hover:bg-[#006841] text-white font-semibold text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="hidden lg:flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#007a4d] hover:bg-[#006841] text-white font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
           >
             <Save size={14} />
-            <span>{isSaving ? "Menyimpan & Menyinkron..." : "Simpan Perubahan"}</span>
+            <span>{isSaving ? "Menyimpan..." : "Simpan Perubahan"}</span>
           </button>
         </div>
       </div>
 
-      {/* Subnav Tabs Bar */}
+      {/* Subnav 2x3 (Mobile) / 3x2 (Desktop) Clay Tile Grid */}
       <div
-        data-lenis-prevent="true"
-        onWheel={(e) => {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            e.currentTarget.scrollLeft += e.deltaY;
-          }
-        }}
-        className="admin-tabs bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs overflow-x-auto scrollbar-thin overscroll-contain"
+        role="group"
+        aria-label="Bagian Editor Beranda"
+        className="admin-tabs admin-editor-tabs"
       >
-        <div className="flex items-center gap-1 min-w-max">
+        <div>
           {subnavItems.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -301,17 +248,12 @@ export default function HomeCmsEditorPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                  active
-                    ? "bg-[#007a4d] text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                }`}
+                className="admin-editor-tab flex items-center cursor-pointer"
               >
-                <Icon
-                  size={14}
-                  className={active ? "text-white" : "text-slate-400"}
-                />
-                <span>{tab.label}</span>
+                <span className="admin-editor-tab-icon" aria-hidden="true">
+                  <Icon size={19} />
+                </span>
+                <span className="leading-snug">{tab.label}</span>
               </button>
             );
           })}
@@ -320,15 +262,10 @@ export default function HomeCmsEditorPage() {
 
       {/* ── 1. HERO & HEADLINE ── */}
       {activeTab === "hero" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between pb-4 border-b border-gray-100">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
-                BAGIAN 1 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Hero Banner &amp; Headline Pembuka
-              </h2>
+              <h2 className="text-lg font-black text-emerald-950">Hero Beranda</h2>
               <p className="text-xs text-gray-500">
                 Konten utama yang pertama kali dilihat siswa dan pengunjung saat membuka website.
               </p>
@@ -337,355 +274,102 @@ export default function HomeCmsEditorPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Headline Baris 1
+              <label htmlFor="hero-title-1" className="block font-bold text-gray-700 mb-1">
+                Judul Baris 1
               </label>
               <input
+                id="hero-title-1"
                 type="text"
-                value={hero?.titleLine1 || ""}
+                value={hero.titleLine1}
                 onChange={(e) => updateHero("titleLine1", e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </div>
             <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Headline Baris 2 (Aksen Hijau)
+              <label htmlFor="hero-title-2" className="block font-bold text-gray-700 mb-1">
+                Judul Baris 2
               </label>
               <input
+                id="hero-title-2"
                 type="text"
-                value={hero?.titleLine2 || ""}
+                value={hero.titleLine2}
                 onChange={(e) => updateHero("titleLine2", e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Teks Pengantar
-              </label>
-              <input
-                type="text"
-                value={hero?.leadPhrase || ""}
-                onChange={(e) => updateHero("leadPhrase", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-700 font-semibold"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Narasi Lengkap Hero
+              <label htmlFor="hero-description" className="block font-bold text-gray-700 mb-1">
+                Deskripsi Beranda
               </label>
               <textarea
+                id="hero-description"
                 rows={3}
-                value={hero?.narrative || ""}
+                value={hero.narrative}
                 onChange={(e) => updateHero("narrative", e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
               />
             </div>
 
-            {/* Buttons */}
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Teks Tombol Profil Rohis
+            <div className="md:col-span-2">
+              <label htmlFor="hero-profile-link" className="block font-bold text-gray-700 mb-1">
+                Tujuan tombol Kenali Rohis
               </label>
               <input
+                id="hero-profile-link"
                 type="text"
-                value={hero?.btnPrimaryText || ""}
-                onChange={(e) => updateHero("btnPrimaryText", e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Link Tombol Profil Rohis
-              </label>
-              <input
-                type="text"
-                value={hero?.btnPrimaryLink || ""}
+                value={hero.btnPrimaryLink}
+                placeholder="/tentang"
                 onChange={(e) => updateHero("btnPrimaryLink", e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-gray-200 font-mono text-[11px]"
               />
             </div>
 
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Teks Tombol Galeri
-              </label>
-              <input
-                type="text"
-                value={hero?.btnSecondaryText || ""}
-                onChange={(e) => updateHero("btnSecondaryText", e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 font-bold"
+            <div className="md:col-span-2 rounded-2xl bg-emerald-50/60 p-4 sm:p-5 border border-emerald-900/10 space-y-4">
+              <h3 className="font-black text-emerald-950 text-sm">Foto Utama Beranda</h3>
+              <ImageCropField
+                label="Sumber Foto Utama"
+                value={hero.showcaseImageUrl ?? ""}
+                onChange={(val) => updateHero("showcaseImageUrl", val)}
+                aspectRatio="16:10"
+                heroPreview
+                previewTitle={hero.showcaseTitle || DEFAULT_HOME_CMS.hero.showcaseTitle}
               />
-            </div>
 
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Link Tombol Galeri
-              </label>
-              <input
-                type="text"
-                value={hero?.btnSecondaryLink || ""}
-                onChange={(e) => updateHero("btnSecondaryLink", e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200 font-mono text-[11px]"
-              />
-            </div>
-
-            {/* Kartu Showcase Hero: Foto, Judul, Badge, Lokasi, Deskripsi & Meta Bawah */}
-            <div className="md:col-span-2 pt-4 border-t border-gray-100 space-y-4">
-              <div className="bg-emerald-50/60 rounded-2xl p-4 sm:p-5 border border-emerald-900/10 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-black text-emerald-950 text-sm">
-                      Kartu Showcase Hero (Foto Utama &amp; Informasi)
-                    </h3>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
-                      Kelola foto showcase, badge sudut, lokasi, judul, deskripsi, serta 3 butir meta di bawah kartu. Semua kolom teks bersifat opsional dan boleh dikosongkan jika tidak ingin ditampilkan.
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-200/80 text-emerald-900">
-                    Hero Showcase
-                  </span>
-                </div>
-
-                <ImageCropField
-                  label="Foto Kartu Utama Hero"
-                  value={hero?.showcaseImageUrl || "/images/rohis-akhdir-38.jpg"}
-                  onChange={(val) => updateHero("showcaseImageUrl", val)}
-                  aspectRatio="16:10"
-                  previewBadge={hero?.showcaseBadge || ""}
-                  previewTitle={hero?.showcaseTitle || ""}
-                  previewSubtitle={hero?.showcaseLocation ? `📍 ${hero.showcaseLocation}` : ""}
+              <div>
+                <label htmlFor="hero-photo-title" className="block font-bold text-gray-700 mb-1">
+                  Judul di bawah foto
+                </label>
+                <input
+                  id="hero-photo-title"
+                  type="text"
+                  value={hero.showcaseTitle ?? ""}
+                  onChange={(e) => updateHero("showcaseTitle", e.target.value)}
+                  placeholder={DEFAULT_HOME_CMS.hero.showcaseTitle}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Badge Kanan Atas Foto <span className="text-[11px] font-normal text-gray-500">(Opsional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={hero?.showcaseBadge ?? ""}
-                      onChange={(e) => updateHero("showcaseBadge", e.target.value)}
-                      placeholder="Contoh: RBC X PECETIKAH (Kosongkan jika tidak ingin ada badge)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Lokasi Pin Foto <span className="text-[11px] font-normal text-gray-500">(Opsional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={hero?.showcaseLocation ?? ""}
-                      onChange={(e) => updateHero("showcaseLocation", e.target.value)}
-                      placeholder="Contoh: SMAN 4 PURWOKERTO (Kosongkan jika tidak ingin ada lokasi)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-bold"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Judul Kartu Foto <span className="text-[11px] font-normal text-gray-500">(Opsional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={hero?.showcaseTitle ?? ""}
-                      onChange={(e) => updateHero("showcaseTitle", e.target.value)}
-                      placeholder="Contoh: ROHIS AKHDIR 38 (Kosongkan jika tidak ingin ada judul)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 font-black text-sm"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Deskripsi Singkat di Atas Foto <span className="text-[11px] font-normal text-gray-500">(Opsional)</span>
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={hero?.showcaseDescription ?? ""}
-                      onChange={(e) => updateHero("showcaseDescription", e.target.value)}
-                      placeholder="Contoh: Pertemuan akbar dan kaderisasi... (Kosongkan jika tidak ingin ada deskripsi)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 text-xs"
-                    />
-                  </div>
-
-                  {/* 3 Meta Info Bawah */}
-                  <div className="md:col-span-2 pt-2 border-t border-emerald-900/10">
-                    <label className="block font-bold text-emerald-950 mb-1">
-                      3 Butir Informasi Meta (Di Bawah Kartu Foto)
-                    </label>
-                    <p className="text-[11px] text-gray-500 mb-2">
-                      Semua butir boleh dikosongkan. Jika semua dikosongkan, baris info ini akan otomatis disembunyikan.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <div>
-                        <span className="text-[10px] text-gray-500 font-semibold block mb-1">
-                          Meta Kiri (Opsional)
-                        </span>
-                        <input
-                          type="text"
-                          value={hero?.showcaseMeta1 ?? ""}
-                          onChange={(e) => updateHero("showcaseMeta1", e.target.value)}
-                          placeholder="Contoh: RESMI • LOMBA TINGKAT KAB"
-                          className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 text-[11px] font-bold"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-gray-500 font-semibold block mb-1">
-                          Meta Tengah (Opsional)
-                        </span>
-                        <input
-                          type="text"
-                          value={hero?.showcaseMeta2 ?? ""}
-                          onChange={(e) => updateHero("showcaseMeta2", e.target.value)}
-                          placeholder="Contoh: 2026 • PURWOKERTO"
-                          className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 text-[11px] font-bold"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-gray-500 font-semibold block mb-1">
-                          Meta Kanan (Opsional)
-                        </span>
-                        <input
-                          type="text"
-                          value={hero?.showcaseMeta3 ?? ""}
-                          onChange={(e) => updateHero("showcaseMeta3", e.target.value)}
-                          placeholder="Contoh: 15+ SMA / SMK / MA"
-                          className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 text-[11px] font-bold"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ── 2. STATISTIK CAPAIAN (4 ANGKA) ── */}
-      {activeTab === "stats" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 2 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Statistik &amp; 4 Angka Capaian Organisasi
-              </h2>
-              <p className="text-xs text-gray-500">
-                Atur 4 metrik pencapaian yang tampil mencolok tepat di bawah hero banner pada website publik.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {stats.map((st, idx) => (
-              <div
-                key={st.id || idx}
-                className="p-5 rounded-2xl border border-gray-200 bg-[#fafafa] text-xs space-y-3 hover:border-emerald-300 transition-all"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-emerald-900 text-[11px] uppercase">
-                    KARTU METRIK #{idx + 1}
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">
-                    Posisi {idx + 1}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Nilai Angka (Value)
-                    </label>
-                    <input
-                      type="number"
-                      value={st.value}
-                      onChange={(e) => {
-                        const newS = [...stats];
-                        newS[idx] = { ...newS[idx], value: Number(e.target.value) };
-                        setDraft({ ...draft, stats: newS });
-                        markChanged();
-                      }}
-                      className="w-full px-3 py-1.5 rounded-xl border border-gray-200 bg-white font-black text-lg text-emerald-950"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Suffix (&apos;+&apos;, &apos;%&apos;, atau kosong)
-                    </label>
-                    <input
-                      type="text"
-                      value={st.suffix}
-                      onChange={(e) => {
-                        const newS = [...stats];
-                        newS[idx] = { ...newS[idx], suffix: e.target.value };
-                        setDraft({ ...draft, stats: newS });
-                        markChanged();
-                      }}
-                      className="w-full px-3 py-1.5 rounded-xl border border-gray-200 bg-white font-black text-amber-600 text-lg"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">
-                    Label Keterangan
-                  </label>
-                  <input
-                    type="text"
-                    value={st.label}
-                    onChange={(e) => {
-                      const newS = [...stats];
-                      newS[idx] = { ...newS[idx], label: e.target.value };
-                      setDraft({ ...draft, stats: newS });
-                      markChanged();
-                    }}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white font-bold text-gray-800"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── 3. TENTANG KAMI (ABOUT EDITORIAL) ── */}
+      {/* ── 2. TENTANG KAMI (ABOUT EDITORIAL) ── */}
       {activeTab === "about" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between pb-4 border-b border-gray-100">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 3 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Tentang Kami (Editorial 2-Kolom &amp; Quote Box)
+              <h2 className="text-lg font-black text-emerald-950">
+                Tentang Kami
               </h2>
-              <p className="text-xs text-gray-500">
-                Format editorial seimbang dengan kutipan hangat, foto dokumentasi Muskerta, dan 2 poin nilai keunggulan.
+              <p className="text-xs text-gray-500 mt-1">
+                Atur foto dokumentasi, judul, narasi pengantar, dan 2 kartu nilai utama yang tampil di beranda publik.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Tagline Bagian
-              </label>
-              <input
-                type="text"
-                value={about?.tag || ""}
-                onChange={(e) => updateAbout("tag", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
-              />
-            </div>
-
-            <div>
+            <div className="md:col-span-2">
               <label className="block font-bold text-gray-700 mb-1">
                 Judul Besar Headline
               </label>
@@ -709,9 +393,9 @@ export default function HomeCmsEditorPage() {
               />
             </div>
 
-            <div>
+            <div className="md:col-span-2">
               <label className="block font-bold text-gray-700 mb-1">
-                Paragraf Penjelasan 1
+                Paragraf Penjelasan
               </label>
               <textarea
                 rows={3}
@@ -721,22 +405,10 @@ export default function HomeCmsEditorPage() {
               />
             </div>
 
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Paragraf Penjelasan 2
-              </label>
-              <textarea
-                rows={3}
-                value={about?.paragraph2 || ""}
-                onChange={(e) => updateAbout("paragraph2", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200"
-              />
-            </div>
-
             {/* Poin Nilai 1 & 2 */}
             <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
               <span className="text-[10px] font-black uppercase text-emerald-800">
-                Poin Nilai 1 (Sinergi &amp; Ukhuwah)
+                Kartu Nilai 1 (Belajar &amp; Berakhlak)
               </span>
               <input
                 type="text"
@@ -754,9 +426,9 @@ export default function HomeCmsEditorPage() {
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-100 space-y-2">
-              <span className="text-[10px] font-black uppercase text-amber-800">
-                Poin Nilai 2 (Kaderisasi Berkelanjutan)
+            <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
+              <span className="text-[10px] font-black uppercase text-emerald-800">
+                Kartu Nilai 2 (Ukhuwah &amp; Kepedulian)
               </span>
               <input
                 type="text"
@@ -774,8 +446,8 @@ export default function HomeCmsEditorPage() {
               />
             </div>
 
-            {/* Foto Muskerta & Quote Box */}
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Foto Dokumentasi Seksi Tentang Kami */}
+            <div className="md:col-span-2">
               <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
                 <span className="text-[10px] font-black uppercase text-gray-700 block">
                   Foto Dokumentasi Seksi Tentang Kami
@@ -787,39 +459,6 @@ export default function HomeCmsEditorPage() {
                   aspectRatio="4:3"
                   compact
                   showGoogleDriveHint={false}
-                  previewBadge={about?.photoBadge || "TENTANG KAMI"}
-                />
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-600 mb-1">
-                    Badge Cap Foto (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value={about?.photoBadge || ""}
-                    onChange={(e) => updateAbout("photoBadge", e.target.value)}
-                    placeholder="Contoh: DOKUMENTASI KADER SMAPA"
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#faf7f2] border border-amber-200/70 space-y-2">
-                <div className="flex items-center gap-1.5 text-amber-950 font-bold">
-                  <Quote size={14} className="text-amber-600" />
-                  <span>Kartu Kutipan Kader</span>
-                </div>
-                <textarea
-                  rows={2}
-                  value={about?.quoteText || ""}
-                  onChange={(e) => updateAbout("quoteText", e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white italic text-xs"
-                />
-                <input
-                  type="text"
-                  value={about?.quoteAuthor || ""}
-                  onChange={(e) => updateAbout("quoteAuthor", e.target.value)}
-                  placeholder="Penulis Kutipan"
-                  className="w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-xs"
                 />
               </div>
             </div>
@@ -827,30 +466,38 @@ export default function HomeCmsEditorPage() {
         </div>
       )}
 
-      {/* ── 4. SAMBUTAN PEMBINA 1 & 2 ── */}
+      {/* ── 3. SAMBUTAN PEMBINA 1 & 2 ── */}
       {activeTab === "sambutan" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 4 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Sambutan Pembina 1 &amp; Pembina 2 Rohis SMAPA
+              <h2 className="text-lg font-black text-emerald-950">
+                Sambutan Pembina 1 &amp; 2
               </h2>
-              <p className="text-xs text-gray-500">
-                Pilih tab pembina di kanan untuk mengedit naskah sambutan, gelar, foto studio, dan salam pembuka.
+              <p className="text-xs text-gray-500 mt-1">
+                Edit naskah sambutan, nama/gelar, foto, dan salam untuk <strong>Pembina 1</strong> maupun <strong>Pembina 2</strong> sekaligus di bawah ini.
               </p>
             </div>
 
             {/* Pembina switcher */}
-            <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-2xl shrink-0">
+            <div className="flex items-center gap-1.5 bg-gray-100 p-1.5 rounded-2xl shrink-0">
+              <button
+                type="button"
+                onClick={() => setActivePembinaTab("all")}
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                  activePembinaTab === "all"
+                    ? "bg-[#007a4d] text-white shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Semua (2)
+              </button>
               <button
                 type="button"
                 onClick={() => setActivePembinaTab(1)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                   activePembinaTab === 1
-                    ? "bg-emerald-800 text-white shadow-sm"
+                    ? "bg-[#007a4d] text-white shadow-sm"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -859,9 +506,9 @@ export default function HomeCmsEditorPage() {
               <button
                 type="button"
                 onClick={() => setActivePembinaTab(2)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                   activePembinaTab === 2
-                    ? "bg-emerald-800 text-white shadow-sm"
+                    ? "bg-[#007a4d] text-white shadow-sm"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -870,31 +517,9 @@ export default function HomeCmsEditorPage() {
             </div>
           </div>
 
-          {/* Section meta tag */}
-          <div className="text-xs pb-3 border-b border-gray-100">
-            <label className="block font-bold text-gray-700 mb-1">
-              Kicker Tag Sambutan
-            </label>
-            <input
-              type="text"
-              value={sambutan?.tag || ""}
-              onChange={(e) => {
-                setDraft((raw) => {
-                  const prev = normalizeHomeCms(raw);
-                  return {
-                    ...prev,
-                    sambutan: { ...prev.sambutan, tag: e.target.value },
-                  };
-                });
-                markChanged();
-              }}
-              className="w-full max-w-md px-3 py-2 rounded-xl border border-gray-200"
-            />
-          </div>
-
           {/* Active Pembina Form */}
-          {activePembinaTab === 1 && (
-            <div className="space-y-4 text-xs">
+          {(activePembinaTab === "all" || activePembinaTab === 1) && (
+            <div className="space-y-4 text-xs p-4 sm:p-5 rounded-2xl border border-emerald-200/80 bg-emerald-50/20">
               <div className="flex items-center gap-2 p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-950 font-bold">
                 <GraduationCap size={16} className="text-emerald-700" />
                 <span>Pengaturan Data: Pembina 1 ({sambutan?.pembina1?.name || ""})</span>
@@ -1132,8 +757,8 @@ export default function HomeCmsEditorPage() {
             </div>
           )}
 
-          {activePembinaTab === 2 && (
-            <div className="space-y-4 text-xs">
+          {(activePembinaTab === "all" || activePembinaTab === 2) && (
+            <div className="space-y-4 text-xs p-4 sm:p-5 rounded-2xl border border-emerald-200/80 bg-emerald-50/20">
               <div className="flex items-center gap-2 p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-950 font-bold">
                 <GraduationCap size={16} className="text-emerald-700" />
                 <span>Pengaturan Data: Pembina 2 ({sambutan?.pembina2?.name || ""})</span>
@@ -1370,19 +995,16 @@ export default function HomeCmsEditorPage() {
         </div>
       )}
 
-      {/* ── 5. AGENDA & 3D COVERFLOW ── */}
+      {/* ── 4. AGENDA & 3D COVERFLOW ── */}
       {activeTab === "agenda" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 5 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Agenda Kegiatan &amp; Slider 3D Coverflow
+              <h2 className="text-lg font-black text-emerald-950">
+                Agenda &amp; Kegiatan
               </h2>
-              <p className="text-xs text-gray-500">
-                Atur judul, narasi pengantar, dan petunjuk interaksi slider 3D agenda di halaman beranda.
+              <p className="text-xs text-gray-500 mt-1">
+                Atur judul dan narasi pengantar seksi Agenda &amp; Kegiatan di halaman beranda publik.
               </p>
             </div>
             <Link
@@ -1430,47 +1052,32 @@ export default function HomeCmsEditorPage() {
                 className="w-full px-3 py-2 rounded-xl border border-gray-200 font-medium"
               />
             </div>
-
-            <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Petunjuk Interaksi (Hint Text di Bawah Garis Gradasi)
-              </label>
-              <input
-                type="text"
-                value={agenda?.hintText || ""}
-                onChange={(e) => updateAgenda("hintText", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-semibold text-amber-700"
-              />
-            </div>
           </div>
         </div>
       )}
 
-      {/* ── 6. GALERI DOKUMENTASI KEGIATAN SMAPA ── */}
+      {/* ── 5. GALERI DOKUMENTASI KEGIATAN SMAPA ── */}
       {activeTab === "gallery" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 6 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Galeri &amp; Dokumentasi Pilihan Beranda
+              <h2 className="text-lg font-black text-emerald-950">
+                Galeri Syiar &amp; Ukhuwah
               </h2>
-              <p className="text-xs text-gray-500">
-                Sesuaikan teks pembuka dan 3 kartu foto sorotan dokumentasi yang tampil di beranda.
+              <p className="text-xs text-gray-500 mt-1">
+                Sesuaikan label, judul, dan teks pengantar seksi galeri di beranda publik.
               </p>
             </div>
             <Link
               href="/admin/galeri"
               className="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 transition-colors"
             >
-              <span>Buka Manajemen Galeri Foto Lengkap</span>
+              <span>Kelola Foto Galeri</span>
               <ExternalLink size={12} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pb-4 border-b border-gray-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
               <label className="block font-bold text-gray-700 mb-1">
                 Kicker Tag Dokumentasi
@@ -1508,225 +1115,36 @@ export default function HomeCmsEditorPage() {
             </div>
           </div>
 
-          {/* 3 Highlight Cards */}
-          <div className="space-y-4">
-            <h3 className="font-extrabold text-sm text-emerald-950">
-              3 Kartu Foto Pilihan Beranda
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {(gallery?.items || []).slice(0, 3).map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  className="p-4 rounded-2xl border border-gray-200 bg-[#fafafa] text-xs space-y-3 hover:border-emerald-300 transition-all flex flex-col justify-between"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-black text-emerald-800 text-[10px] uppercase">
-                        FOTO SOROTAN #{idx + 1}
-                      </span>
-                      <input
-                        type="text"
-                        value={item.category || ""}
-                        onChange={(e) => {
-                          const newItems = [...(gallery?.items || [])];
-                          newItems[idx] = { ...newItems[idx], category: e.target.value };
-                          setDraft({
-                            ...draft,
-                            gallery: { ...gallery, items: newItems },
-                          });
-                          markChanged();
-                        }}
-                        placeholder="Kategori"
-                        className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200 text-right w-24"
-                      />
-                    </div>
-
-                    <ImageCropField
-                      compact
-                      label="Foto Sorotan (Upload / URL & Crop)"
-                      value={item.image || ""}
-                      onChange={(newVal) => {
-                        const newItems = [...(gallery?.items || [])];
-                        newItems[idx] = {
-                          ...newItems[idx],
-                          image: newVal,
-                        };
-                        setDraft({
-                          ...draft,
-                          gallery: { ...gallery, items: newItems },
-                        });
-                        markChanged();
-                      }}
-                      aspectRatio="16:10"
-                      previewTitle={item.title || `Sorotan #${idx + 1}`}
-                    />
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                        Judul Kegiatan
-                      </label>
-                      <input
-                        type="text"
-                        value={item.title || ""}
-                        onChange={(e) => {
-                          const newItems = [...(gallery?.items || [])];
-                          newItems[idx] = { ...newItems[idx], title: e.target.value };
-                          setDraft({
-                            ...draft,
-                            gallery: { ...gallery, items: newItems },
-                          });
-                          markChanged();
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-bold"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                        Tanggal Pelaksanaan
-                      </label>
-                      <input
-                        type="text"
-                        value={item.date || ""}
-                        onChange={(e) => {
-                          const newItems = [...(gallery?.items || [])];
-                          newItems[idx] = { ...newItems[idx], date: e.target.value };
-                          setDraft({
-                            ...draft,
-                            gallery: { ...gallery, items: newItems },
-                          });
-                          markChanged();
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── 7. AJAKAN BERGABUNG (CTA CLOSING) ── */}
-      {activeTab === "closing" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
-                BAGIAN 7 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Closing Banner &amp; Ajakan Bergabung (CTA)
-              </h2>
-              <p className="text-xs text-gray-500">
-                Panggilan pendaftaran kader baru yang terletak di bagian paling bawah halaman sebelum footer.
+              <p className="font-bold text-emerald-950">
+                Daftar Foto Galeri Beranda Disinkronkan Otomatis
+              </p>
+              <p className="text-emerald-900/75 mt-0.5">
+                Seluruh foto yang tampil pada slider Galeri Syiar &amp; Ukhuwah di beranda publik diambil langsung dari menu <strong>Dokumentasi &amp; Galeri</strong>.
               </p>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Badge Kicker
-              </label>
-              <input
-                type="text"
-                value={closing?.tag || ""}
-                onChange={(e) => updateClosing("tag", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Judul Utama Ajakan (CTA)
-              </label>
-              <input
-                type="text"
-                value={closing?.title || ""}
-                onChange={(e) => updateClosing("title", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 font-black text-base text-emerald-950"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block font-bold text-gray-700 mb-1">
-                Sub-Headline Ajakan
-              </label>
-              <textarea
-                rows={2}
-                value={closing?.subtitle || ""}
-                onChange={(e) => updateClosing("subtitle", e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-gray-200"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Teks Tombol Utama (Pendaftaran)
-              </label>
-              <input
-                type="text"
-                value={closing?.btnPrimaryText || ""}
-                onChange={(e) => updateClosing("btnPrimaryText", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Link Tombol Utama
-              </label>
-              <input
-                type="text"
-                value={closing?.btnPrimaryLink || ""}
-                onChange={(e) => updateClosing("btnPrimaryLink", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-[11px]"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Teks Tombol Sekunder (Kotak Aspirasi)
-              </label>
-              <input
-                type="text"
-                value={closing?.btnSecondaryText || ""}
-                onChange={(e) => updateClosing("btnSecondaryText", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">
-                Link Tombol Sekunder
-              </label>
-              <input
-                type="text"
-                value={closing?.btnSecondaryLink || ""}
-                onChange={(e) => updateClosing("btnSecondaryLink", e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-[11px]"
-              />
-            </div>
+            <Link
+              href="/admin/galeri"
+              className="px-4 py-2 rounded-xl bg-[#007a4d] hover:bg-[#006841] text-white font-semibold inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center transition-colors"
+            >
+              <span>Buka Dokumentasi &amp; Galeri</span>
+              <ExternalLink size={12} />
+            </Link>
           </div>
         </div>
       )}
 
-      {/* ── 8. DIREKTORI LAYANAN & INFORMASI ── */}
+      {/* ── 6. DIREKTORI LAYANAN & INFORMASI ── */}
       {activeTab === "directory" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
+        <div className="admin-surface admin-editor-hero bg-white rounded-3xl p-5 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div className="flex items-center justify-between pb-4 border-b border-gray-100">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                DIREKTORI LAYANAN
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Direktori Layanan &amp; Informasi (Slider 3D)
+              <h2 className="text-lg font-black text-emerald-950">
+                Direktori Layanan &amp; Informasi
               </h2>
-              <p className="text-xs text-gray-500">
-                Kelola judul, deskripsi, dan kartu direktori yang tampil di bagian bawah beranda publik.
+              <p className="text-xs text-gray-500 mt-1">
+                Kelola judul, deskripsi, dan 5 kartu direktori yang tampil di bagian bawah beranda publik.
               </p>
             </div>
           </div>
@@ -1884,107 +1302,23 @@ export default function HomeCmsEditorPage() {
         </div>
       )}
 
-      {/* ── 8. KONFIGURASI SEKSI (VISIBILITAS) ── */}
-      {activeTab === "sections" && (
-        <div className="admin-surface bg-white rounded-3xl p-6 sm:p-8 border border-emerald-950/10 shadow-sm space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                BAGIAN 8 DARI 8
-              </span>
-              <h2 className="text-lg font-black text-emerald-950 mt-1">
-                Visibilitas &amp; Toggle 7 Seksi Beranda Publik
-              </h2>
-              <p className="text-xs text-gray-500">
-                Aktifkan atau sembunyikan blok komponen tertentu pada halaman beranda publik.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            {[
-              {
-                key: "showHero" as const,
-                label: "1. Hero Banner & Headline Utama",
-                desc: "Bagian paling atas dengan judul, sub-headline emas, dan tombol aksi.",
-              },
-              {
-                key: "showStats" as const,
-                label: "2. Statistik Capaian (4 Angka)",
-                desc: "Counter kader aktif, divisi, proker, dan tahun berdiri.",
-              },
-              {
-                key: "showAbout" as const,
-                label: "3. Tentang Kami (Editorial & Quote)",
-                desc: "Format editorial 2-kolom dokumentasi Muskerta, 2 poin nilai, dan quote.",
-              },
-              {
-                key: "showSambutan" as const,
-                label: "4. Sambutan Pembina 1 & 2",
-                desc: "Naskah sambutan resmi dari Toyyib Yuliadi, Sh. M.Pd dan Saifur Ro'yi, S.Pd.",
-              },
-              {
-                key: "showAgenda" as const,
-                label: "5. Agenda Kegiatan & 3D Coverflow",
-                desc: "Slider 3D interaktif jadwal kajian Musholla Al-Ikhlas.",
-              },
-              {
-                key: "showGallery" as const,
-                label: "6. Galeri Dokumentasi Pilihan",
-                desc: "3 kartu foto dokumentasi kegiatan syiar Rohis SMAPA.",
-              },
-              {
-                key: "showClosing" as const,
-                label: "7. Closing Banner & Ajakan Daftar",
-                desc: "Ajakan bergabung calon anggota baru dan link ke formulir pendaftaran.",
-              },
-              {
-                key: "showDirectory" as const,
-                label: "8. Direktori Layanan & Informasi",
-                desc: "Slider 3D direktori halaman informasi Rohis SMAPA.",
-              },
-            ].map((sec) => (
-              <div
-                key={sec.key}
-                className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-200 hover:border-emerald-200 transition-colors"
-              >
-                <div>
-                  <p className="font-extrabold text-gray-900">{sec.label}</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">{sec.desc}</p>
-                </div>
-
-                <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(sections?.[sec.key])}
-                    onChange={() => toggleSection(sec.key)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-700"></div>
-                </label>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Floating Sticky Save Footer Bar */}
-      <div className="admin-savebar fixed bottom-6 left-4 sm:left-auto right-4 sm:right-8 z-40 max-w-xl ml-auto">
-        <div className="p-3 px-5 rounded-2xl bg-white/95 backdrop-blur-md text-slate-800 shadow-xl border border-slate-200/90 flex items-center justify-between gap-4">
+      <div className="admin-savebar fixed bottom-6 left-3 sm:left-auto right-3 sm:right-8 z-40 sm:max-w-xl sm:ml-auto">
+        <div className="p-4 sm:px-5 sm:py-3.5 rounded-[24px] bg-white/95 backdrop-blur-md text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-2.5">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                 hasChanges ? "bg-amber-500 animate-pulse" : "bg-[#007a4d]"
               }`}
             />
-            <span className="text-xs font-medium text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               {hasChanges
                 ? "Ada perubahan belum disimpan"
                 : "Semua perubahan telah tersimpan & sinkron"}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             {hasChanges && (
               <button
                 type="button"
@@ -1992,7 +1326,7 @@ export default function HomeCmsEditorPage() {
                   setDraft(normalizeHomeCms(homeCms));
                   setHasChanges(false);
                 }}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium text-xs transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs transition-colors cursor-pointer"
               >
                 Batal
               </button>
@@ -2002,9 +1336,9 @@ export default function HomeCmsEditorPage() {
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#007a4d] hover:bg-[#006841] text-white font-semibold text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#007a4d] hover:bg-[#006841] text-white font-semibold text-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Save size={14} />
+              <Save size={15} />
               <span>{isSaving ? "Menyimpan..." : "Simpan Perubahan"}</span>
             </button>
           </div>

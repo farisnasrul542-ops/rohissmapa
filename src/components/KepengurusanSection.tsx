@@ -35,12 +35,22 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    const applyPeriodMap = (merged: Record<string, PengurusMember[]>) => {
+      setPengurusByPeriod(merged);
+      const newestNonEmpty = Object.keys(merged)
+        .filter((p) => Array.isArray(merged[p]) && merged[p].length > 0)
+        .sort((a, b) => b.localeCompare(a))[0];
+      if (newestNonEmpty) {
+        setSelectedPeriod(newestNonEmpty);
+      }
+    };
+
     try {
       const saved = localStorage.getItem("rohis_admin_pengurus");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object") {
-          setPengurusByPeriod({ ...PENGURUS_DATA, ...parsed });
+          applyPeriodMap({ ...PENGURUS_DATA, ...parsed });
         }
       }
     } catch {}
@@ -50,13 +60,18 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
         synced?.rohis_admin_pengurus &&
         typeof synced.rohis_admin_pengurus === "object"
       ) {
-        setPengurusByPeriod({
+        applyPeriodMap({
           ...PENGURUS_DATA,
           ...synced.rohis_admin_pengurus,
         });
       }
     });
   }, []);
+
+  const availablePeriods = useMemo(() => {
+    const set = new Set<string>([...KEPENGURUSAN_PERIODS, ...Object.keys(pengurusByPeriod)]);
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [pengurusByPeriod]);
 
   const currentPeriodMembers = useMemo(() => {
     return pengurusByPeriod[selectedPeriod] || [];
@@ -142,7 +157,7 @@ export default function KepengurusanSection({ preview = false }: { preview?: boo
             aria-label="Pilih Periode Kepengurusan"
             className="inline-flex items-center gap-1.5 p-1.5 rounded-full clay-inner self-start sm:self-auto"
           >
-            {KEPENGURUSAN_PERIODS.map((period) => {
+            {availablePeriods.map((period) => {
               const isActive = selectedPeriod === period;
               return (
                 <button

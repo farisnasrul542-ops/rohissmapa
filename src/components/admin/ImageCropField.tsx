@@ -38,6 +38,7 @@ export interface ImageCropFieldProps {
   previewBadge?: string;
   previewTitle?: string;
   previewSubtitle?: string;
+  heroPreview?: boolean;
   compact?: boolean;
 }
 
@@ -51,6 +52,7 @@ export default function ImageCropField({
   previewBadge,
   previewTitle,
   previewSubtitle,
+  heroPreview = false,
   compact = false,
 }: ImageCropFieldProps) {
   const { src, crop, hasCustomCrop } = parseImageCrop(value);
@@ -170,22 +172,22 @@ export default function ImageCropField({
 
     try {
       const dataUrl = await compressUploadedImageFile(file, 1280, 0.86);
+      // Langsung tampilkan dan masukkan foto baru ke form agar tidak tertimpa foto lama jika tombol Simpan cepat ditekan
+      onChange(dataUrl);
       setIsStudioOpen(true);
 
-      setBakeFeedback("Sedang mengunci & mengunggah foto ke sistem web...");
-      let finalUrl = dataUrl;
+      setBakeFeedback("Sedang mengunci & mengunggah foto ke server web...");
       try {
-        finalUrl = await uploadImageToWebSystem(dataUrl, file.name || "upload.jpg");
+        const finalUrl = await uploadImageToWebSystem(dataUrl, file.name || "upload.jpg");
         onChange(finalUrl);
         setBakeFeedback(
-          "✓ Foto berhasil dikunci ke sistem web! Otomatis dapat dilihat di HP & semua perangkat."
+          "✓ Foto berhasil dikunci ke server web! Otomatis tampil di semua HP & PC."
         );
       } catch {
-        onChange(dataUrl);
         setBakeFeedback(
           isHeic
-            ? "✓ Foto iPhone (HEIC) berhasil dimuat! Geser atau zoom untuk mengatur crop."
-            : "✓ Foto berhasil dimuat! Geser atau zoom untuk mengatur crop."
+            ? "✓ Foto iPhone (HEIC) siap disimpan! Klik tombol Simpan untuk menerbitkan."
+            : "✓ Foto siap disimpan! Klik tombol Simpan untuk menerbitkan."
         );
       }
       setTimeout(() => setBakeFeedback(null), 5000);
@@ -235,7 +237,9 @@ export default function ImageCropField({
   const isDataUrl = src.startsWith("data:image/");
 
   const frameSizeClass =
-    aspectRatio === "circle"
+    heroPreview
+      ? `w-full mx-auto rounded-2xl ${isPreviewMinimized ? "max-w-64" : "max-w-lg"}`
+      : aspectRatio === "circle"
       ? isPreviewMinimized
         ? "w-24 h-24 sm:w-28 sm:h-28 rounded-full mx-auto"
         : "w-36 h-36 sm:w-40 sm:h-40 rounded-full mx-auto"
@@ -322,7 +326,10 @@ export default function ImageCropField({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            style={{ touchAction: "none" }}
+            style={{
+              touchAction: "none",
+              aspectRatio: heroPreview ? numericAspect : undefined,
+            }}
             className={`relative overflow-hidden border-2 ${
               isDragging
                 ? "border-amber-400 ring-4 ring-amber-400/20 cursor-grabbing"
@@ -363,7 +370,7 @@ export default function ImageCropField({
             )}
 
             {/* Overlay Info (Only for rectangular banners when not dragging) */}
-            {aspectRatio !== "circle" && aspectRatio !== "1:1" && !isDragging && (
+            {!heroPreview && aspectRatio !== "circle" && aspectRatio !== "1:1" && !isDragging && (
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex flex-col justify-between p-3 pointer-events-none">
                 <div className="flex items-center justify-between gap-2">
                   {previewBadge ? (
@@ -396,6 +403,11 @@ export default function ImageCropField({
               </div>
             )}
           </div>
+          {heroPreview && previewTitle && (
+            <div className="mx-auto -mt-2 relative w-fit max-w-full rounded-2xl bg-emerald-100 px-4 py-2 text-center font-extrabold uppercase text-emerald-950 shadow-sm">
+              {previewTitle}
+            </div>
+          )}
         </div>
       )}
 

@@ -24,6 +24,7 @@ import { EventItem } from "@/lib/types";
 import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import { pushCloudSync } from "@/lib/cloudSync";
+import { getEffectiveEventStatus, isEventDatePassed } from "@/lib/eventStatus";
 import ImageCropField from "@/components/admin/ImageCropField";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
@@ -72,14 +73,15 @@ export default function AdminAgendaPage() {
     "Muskerta",
   ];
 
-  // Filtered Events
+  // Filtered Events (status otomatis menyesuaikan tanggal bila sudah lewat)
   const filteredEvents = useMemo(() => {
     return events.filter((e) => {
+      const effectiveStatus = getEffectiveEventStatus(e);
       // Tab filter
-      if (activeTab === "upcoming" && e.status === "completed") {
+      if (activeTab === "upcoming" && effectiveStatus === "completed") {
         return false;
       }
-      if (activeTab === "completed" && e.status !== "completed") {
+      if (activeTab === "completed" && effectiveStatus !== "completed") {
         return false;
       }
 
@@ -106,8 +108,8 @@ export default function AdminAgendaPage() {
       date: "Sen, 27 Jan 2025",
       time: "08.00 - 11.30",
       location: "Aula SMAN 4 Purwokerto",
-      speaker: "Saifur Ro'yi, S.Pd.",
-      speakerRole: "Guru Pembina PAI SMA Negeri 4 Purwokerto",
+      speaker: "",
+      speakerRole: "",
       status: "open",
       image: "/images/rohis-akhdir-38.jpg",
       description: "",
@@ -117,6 +119,7 @@ export default function AdminAgendaPage() {
 
   const openEditForm = (item: EventItem) => {
     setEditingItem(item);
+    const effectiveStatus = getEffectiveEventStatus(item);
     setFormData({
       title: item.title,
       category: item.category,
@@ -125,7 +128,7 @@ export default function AdminAgendaPage() {
       location: item.location,
       speaker: item.speaker || "",
       speakerRole: item.speakerRole || "",
-      status: item.status,
+      status: effectiveStatus === "completed" ? "completed" : "open",
       image: item.image,
       description: item.description,
     });
@@ -305,7 +308,10 @@ export default function AdminAgendaPage() {
                 </tr>
               ) : (
                 filteredEvents.map((item, idx) => {
-                  const isUpcoming = item.status !== "completed";
+                  const effectiveStatus = getEffectiveEventStatus(item);
+                  const isUpcoming = effectiveStatus !== "completed";
+                  const isAutoCompleted =
+                    item.status !== "completed" && effectiveStatus === "completed";
                   const { src: imgSrc } = parseImageCrop(item.image);
 
                   return (
@@ -350,6 +356,11 @@ export default function AdminAgendaPage() {
                       {/* Status */}
                       <td className="py-3 px-4">
                         <span
+                          title={
+                            isAutoCompleted
+                              ? "Status otomatis berubah menjadi Selesai karena tanggal sudah lewat"
+                              : undefined
+                          }
                           className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${
                             isUpcoming
                               ? "bg-[#d7f0e3] text-[#006d44]"
@@ -499,8 +510,16 @@ export default function AdminAgendaPage() {
                     type="text"
                     required
                     value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    placeholder="Sen, 27 Jan 2025"
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      const passed = isEventDatePassed(nextDate);
+                      setFormData({
+                        ...formData,
+                        date: nextDate,
+                        status: passed ? "completed" : "open",
+                      });
+                    }}
+                    placeholder="18 Oktober 2026 atau 2026-10-18"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#f8faf9] text-xs font-medium text-slate-800 focus:outline-none focus:border-[#007a4d] focus:bg-white transition-all"
                   />
                 </div>
@@ -540,11 +559,11 @@ export default function AdminAgendaPage() {
                 </div>
               </div>
 
-              {/* Pemateri & Jabatan */}
+              {/* Pemateri & Jabatan (Opsional) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Pemateri <span className="text-rose-500">*</span>
+                    Pemateri <span className="text-slate-400 font-normal">(opsional)</span>
                   </label>
                   <div className="relative">
                     <User
@@ -553,7 +572,6 @@ export default function AdminAgendaPage() {
                     />
                     <input
                       type="text"
-                      required
                       value={formData.speaker}
                       onChange={(e) =>
                         setFormData({ ...formData, speaker: e.target.value })
@@ -565,11 +583,10 @@ export default function AdminAgendaPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Jabatan Pemateri <span className="text-rose-500">*</span>
+                    Jabatan Pemateri <span className="text-slate-400 font-normal">(opsional)</span>
                   </label>
                   <input
                     type="text"
-                    required
                     value={formData.speakerRole}
                     onChange={(e) =>
                       setFormData({ ...formData, speakerRole: e.target.value })
@@ -607,6 +624,11 @@ export default function AdminAgendaPage() {
                     <span>Selesai (Arsip)</span>
                   </label>
                 </div>
+                {isEventDatePassed(formData.date) && (
+                  <p className="text-[11px] text-[#006d44] mt-1.5 font-medium">
+                    Tanggal sudah lewat &mdash; status otomatis menyesuaikan menjadi &ldquo;Selesai&rdquo;.
+                  </p>
+                )}
               </div>
 
               {/* Deskripsi */}

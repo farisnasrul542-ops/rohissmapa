@@ -25,6 +25,36 @@ import ImageCropField from "@/components/admin/ImageCropField";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
+const ID_MONTHS: Record<string, number> = {
+  jan: 0, januari: 0, january: 0,
+  feb: 1, februari: 1, february: 1,
+  mar: 2, maret: 2, march: 2,
+  apr: 3, april: 3,
+  mei: 4, may: 4,
+  jun: 5, juni: 5, june: 5,
+  jul: 6, juli: 6, july: 6,
+  agu: 7, ags: 7, agustus: 7, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  okt: 9, oktober: 9, oct: 9, october: 9,
+  nov: 10, november: 10,
+  des: 11, desember: 11, dec: 11, december: 11,
+};
+
+function parseGalleryDateTs(raw?: string): number {
+  if (!raw) return 0;
+  const s = raw.trim().toLowerCase();
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  const dmyText = s.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (dmyText && dmyText[2] in ID_MONTHS) {
+    return Date.UTC(Number(dmyText[3]), ID_MONTHS[dmyText[2]], Number(dmyText[1]));
+  }
+  const dmySlash = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (dmySlash) return Date.UTC(Number(dmySlash[3]), Number(dmySlash[2]) - 1, Number(dmySlash[1]));
+  const parsed = Date.parse(raw);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 export default function AdminGaleriPage() {
   const publicSiteUrl = usePublicSiteUrl();
   const {
@@ -65,22 +95,24 @@ export default function AdminGaleriPage() {
   });
 
   const filteredGallery = useMemo(() => {
-    return gallery.filter((item) => {
-      if (activeTab !== "Semua") {
-        const itemCat = (item.category || "").toLowerCase();
-        const tabCat = activeTab.toLowerCase();
-        if (!itemCat.includes(tabCat)) return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matches =
-          item.title.toLowerCase().includes(q) ||
-          item.location.toLowerCase().includes(q) ||
-          (item.caption && item.caption.toLowerCase().includes(q));
-        if (!matches) return false;
-      }
-      return true;
-    });
+    return gallery
+      .filter((item) => {
+        if (activeTab !== "Semua") {
+          const itemCat = (item.category || "").toLowerCase();
+          const tabCat = activeTab.toLowerCase();
+          if (!itemCat.includes(tabCat)) return false;
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const matches =
+            item.title.toLowerCase().includes(q) ||
+            item.location.toLowerCase().includes(q) ||
+            (item.caption && item.caption.toLowerCase().includes(q));
+          if (!matches) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => parseGalleryDateTs(b.date) - parseGalleryDateTs(a.date));
   }, [gallery, activeTab, searchQuery]);
 
   const openAddForm = () => {
@@ -237,6 +269,7 @@ export default function AdminGaleriPage() {
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      style={getImageCropStyle(item.imageUrl)}
                       onError={handleGoogleDriveImageError}
                     />
                     <div className="absolute top-3 left-3">
