@@ -10,18 +10,20 @@ import {
   Variants,
 } from "framer-motion";
 
-const EASE_ENTRANCE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+// Ultra-smooth exponential ease-out curve
+export const EASE_ENTRANCE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /**
- * 1. Top Scroll Progress Bar (Subtle Emerald Clay Indicator)
+ * 1. Top Scroll Progress Bar (Silky Spring Emerald Clay Indicator)
  */
 export function ScrollProgressBar() {
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
+    stiffness: 90,
+    damping: 26,
+    mass: 0.4,
+    restDelta: 0.0005,
   });
 
   if (prefersReducedMotion) return null;
@@ -29,13 +31,13 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#087A53] via-[#12A372] to-[#087A53] origin-left z-[100] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-[#087A53] via-[#14B881] to-[#087A53] shadow-[0_0_10px_rgba(18,163,114,0.4)] origin-left z-[100] pointer-events-none"
     />
   );
 }
 
 /**
- * 2. Section & Block Reveal on Scroll (02_PROMPT_ANIMASI.md: opacity 0->1, y 20->0px, 400-550ms, once: true, threshold 15-20%)
+ * 2. Section & Block Reveal on Scroll (Appears when scrolled into view with smooth glide + scale)
  */
 interface CinematicRevealProps {
   children: React.ReactNode;
@@ -52,11 +54,11 @@ export function CinematicReveal({
   children,
   className = "",
   delay = 0,
-  duration = 0.48,
+  duration = 0.78,
   direction = "up",
-  distance = 20,
-  scale = 1,
-  once = true,
+  distance = 42,
+  scale = 0.95,
+  once = false,
 }: CinematicRevealProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -64,8 +66,8 @@ export function CinematicReveal({
     return <div className={className}>{children}</div>;
   }
 
-  const clampedDistance = Math.min(distance, 24);
-  const clampedDelay = Math.min(delay, 0.24);
+  const clampedDistance = Math.min(distance, 64);
+  const clampedDelay = Math.min(delay, 0.4);
 
   const getInitialOffset = () => {
     switch (direction) {
@@ -74,9 +76,9 @@ export function CinematicReveal({
       case "down":
         return { y: -clampedDistance, x: 0 };
       case "left":
-        return { x: clampedDistance, y: 0 };
-      case "right":
         return { x: -clampedDistance, y: 0 };
+      case "right":
+        return { x: clampedDistance, y: 0 };
       case "none":
         return { x: 0, y: 0 };
     }
@@ -90,7 +92,7 @@ export function CinematicReveal({
         opacity: 0,
         x: offset.x,
         y: offset.y,
-        scale: scale === 1 ? 1 : Math.max(scale, 0.98),
+        scale: scale === 1 ? 1 : Math.max(scale, 0.92),
       }}
       whileInView={{
         opacity: 1,
@@ -98,9 +100,9 @@ export function CinematicReveal({
         y: 0,
         scale: 1,
       }}
-      viewport={{ once, amount: 0.16 }}
+      viewport={{ once, amount: 0.15, margin: "0px 0px -9% 0px" }}
       transition={{
-        duration: Math.min(Math.max(duration, 0.4), 0.55),
+        duration: Math.min(Math.max(duration, 0.5), 1.05),
         delay: clampedDelay,
         ease: EASE_ENTRANCE,
       }}
@@ -112,7 +114,7 @@ export function CinematicReveal({
 }
 
 /**
- * 3. Card Grid Stagger Container (02_PROMPT_ANIMASI.md: 40-60ms per item, max total delay 240ms)
+ * 3. Card Grid Stagger Container (Silky cascading card entrance on scroll)
  */
 interface CinematicStaggerProps {
   children: React.ReactNode;
@@ -125,9 +127,9 @@ interface CinematicStaggerProps {
 export function CinematicStagger({
   children,
   className = "",
-  staggerDelay = 0.05,
-  delayChildren = 0.04,
-  once = true,
+  staggerDelay = 0.08,
+  delayChildren = 0.05,
+  once = false,
 }: CinematicStaggerProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -140,8 +142,8 @@ export function CinematicStagger({
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: Math.min(staggerDelay, 0.06),
-        delayChildren: Math.min(delayChildren, 0.12),
+        staggerChildren: Math.min(staggerDelay, 0.12),
+        delayChildren: Math.min(delayChildren, 0.2),
       },
     },
   };
@@ -151,7 +153,7 @@ export function CinematicStagger({
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, amount: 0.15 }}
+      viewport={{ once, amount: 0.14, margin: "0px 0px -8% 0px" }}
       className={className}
     >
       {children}
@@ -175,36 +177,43 @@ export function CinematicStaggerItem({
   const itemVariants: Variants = {
     hidden: {
       opacity: 0,
-      y: 16,
+      y: 36,
+      scale: 0.94,
     },
     visible: {
       opacity: 1,
       y: 0,
+      scale: 1,
       transition: {
-        duration: 0.45,
+        duration: 0.72,
         ease: EASE_ENTRANCE,
       },
     },
   };
 
   return (
-    <motion.div variants={itemVariants} className={className}>
+    <motion.div
+      variants={itemVariants}
+      className={`will-change-[transform,opacity] ${className}`}
+    >
       {children}
     </motion.div>
   );
 }
 
 /**
- * 4. Hero & Section Text Entrance (02_PROMPT_ANIMASI.md: opacity 0->1, y 16->0px, 450-600ms, stagger 60-80ms)
+ * 4. Hero & Section Text Entrance on Scroll
  */
 export function CinematicTextLine({
   children,
   className = "",
   delay = 0,
+  once = false,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  once?: boolean;
 }) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -214,15 +223,15 @@ export function CinematicTextLine({
 
   return (
     <motion.div
-      initial={{ y: 16, opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
+      initial={{ y: 28, opacity: 0, scale: 0.98 }}
+      whileInView={{ y: 0, opacity: 1, scale: 1 }}
+      viewport={{ once, amount: 0.2, margin: "0px 0px -6% 0px" }}
       transition={{
-        duration: 0.5,
-        delay: Math.min(delay, 0.28),
+        duration: 0.72,
+        delay: Math.min(delay, 0.35),
         ease: EASE_ENTRANCE,
       }}
-      className={className}
+      className={`will-change-[transform,opacity] ${className}`}
     >
       {children}
     </motion.div>
@@ -230,12 +239,12 @@ export function CinematicTextLine({
 }
 
 /**
- * 5. Subtle Parallax Image Container (Disabled on Reduced Motion)
+ * 5. Subtle Spring-Smoothed Parallax Image Container (Disabled on Reduced Motion)
  */
 export function ParallaxImageContainer({
   children,
   className = "",
-  offset = 12,
+  offset = 18,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -248,13 +257,19 @@ export function ParallaxImageContainer({
     offset: ["start end", "end start"],
   });
 
-  const safeOffset = prefersReducedMotion ? 0 : Math.min(offset, 14);
-  const y = useTransform(scrollYProgress, [0, 1], [-safeOffset, safeOffset]);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 85,
+    damping: 24,
+    mass: 0.5,
+  });
+
+  const safeOffset = prefersReducedMotion ? 0 : Math.min(offset, 24);
+  const y = useTransform(smoothProgress, [0, 1], [-safeOffset, safeOffset]);
 
   return (
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       <motion.div
-        style={{ y, scale: prefersReducedMotion ? 1 : 1.03 }}
+        style={{ y, scale: prefersReducedMotion ? 1 : 1.04 }}
         className="w-full h-full will-change-transform"
       >
         {children}

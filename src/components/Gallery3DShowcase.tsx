@@ -420,7 +420,7 @@ export default function Gallery3DShowcase({
                         ? "none"
                         : prefersReducedMotion
                         ? "opacity 100ms ease"
-                        : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                        : "transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 560ms cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
                     className="showcase-card clay-coverflow-card clay-card flex flex-col justify-between text-left select-none cursor-pointer"
                   >

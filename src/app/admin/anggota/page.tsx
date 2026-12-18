@@ -26,6 +26,7 @@ import { PengurusMember } from "@/lib/types";
 import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import ImageCropField from "@/components/admin/ImageCropField";
+import DivisionFilter from "@/components/admin/DivisionFilter";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 import {
@@ -385,29 +386,14 @@ export default function AdminAnggotaPage() {
       </div>
 
       {/* ── DIVISION FILTER TABS ── */}
-      <div className="flex items-center gap-1.5 admin-tabs p-1 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-x-auto max-w-full">
-        {divisionTabs.map((div) => {
-          const count =
-            div === "Semua"
-              ? periodMembers.length
-              : periodMembers.filter((m) => m.division === div).length;
-          return (
-            <button
-              key={div}
-              type="button"
-              onClick={() => setActiveDivision(div)}
-              aria-pressed={activeDivision === div}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                activeDivision === div
-                  ? "bg-[#d7f0e3] text-[#006d44]"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {div} ({count})
-            </button>
-          );
-        })}
-      </div>
+      <DivisionFilter
+        items={divisionTabs.map((div) => ({
+          label: div,
+          count: div === "Semua" ? periodMembers.length : periodMembers.filter((m) => m.division === div).length,
+        }))}
+        active={activeDivision}
+        onChange={setActiveDivision}
+      />
 
       {/* ── MEMBER CARDS GRID ── */}
       {filteredMembers.length === 0 ? (

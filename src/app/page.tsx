@@ -47,6 +47,7 @@ import {
   Layers,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   HeartHandshake,
   Hand,
   Pause,
@@ -98,6 +99,7 @@ export default function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [activePembinaIndex, setActivePembinaIndex] = useState(0);
+  const [isSambutanExpanded, setIsSambutanExpanded] = useState(false);
   const [agendaIndex, setAgendaIndex] = useState(0);
   const [isAgendaPaused, setIsAgendaPaused] = useState(false);
   const [isAgendaHovered, setIsAgendaHovered] = useState(false);
@@ -405,10 +407,6 @@ export default function HomePage() {
 
   const agendaActiveIndex = getCoverflowState(0, agendaIndex, eventsList.length).active;
 
-  const isDefaultHeroTitle =
-    !cms.hero?.titleLine1 ||
-    (cms.hero.titleLine1 === "ROHIS" && cms.hero.titleLine2 === "PURWOKERTO");
-
   const isDefaultAboutTitle =
     !cms.about?.title || cms.about.title === "Bukan sekadar sebuah organisasi.";
 
@@ -442,21 +440,10 @@ export default function HomePage() {
                 <span className="clay-hero-eyebrow clay-pill-mint">PELAJAR MUSLIM SMAPA</span>
                 <CinematicTextLine delay={0.04}>
                   <h1 className="font-heading text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-[#153E32] tracking-tight leading-[1.08] mb-4 sm:mb-5">
-                    {isDefaultHeroTitle ? (
-                      <>
-                        Bertumbuh bersama.
-                        <span className="block text-[#087A53] mt-1">
-                          Berbuat kebaikan.
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{cms.hero.titleLine1}</span>{" "}
-                        <span className="text-[#087A53]">
-                          {cms.hero.titleLine2}
-                        </span>
-                      </>
-                    )}
+                    {cms.hero.titleLine1}
+                    <span className="block text-[#087A53] mt-1">
+                      {cms.hero.titleLine2}
+                    </span>
                   </h1>
                 </CinematicTextLine>
 
@@ -506,7 +493,7 @@ export default function HomePage() {
                             "/images/rohis-akhdir-38.jpg"
                         ).src
                       }
-                      alt="ROHIS AKHDIR 38 - SMA Negeri 4 Purwokerto"
+                      alt={cms.hero.showcaseTitle || "ROHIS AKHDIR 38"}
                       referrerPolicy="no-referrer"
                       onError={(e) =>
                         handleGoogleDriveImageError(
@@ -527,10 +514,6 @@ export default function HomePage() {
                   <div className="clay-hero-caption clay-inner-mint px-4 py-2.5 rounded-[14px] flex items-center justify-between gap-3">
                     <span className="font-heading font-extrabold text-xs sm:text-sm text-[#153E32] tracking-wide uppercase">
                       {cms.hero?.showcaseTitle || "ROHIS AKHDIR 38"}
-                    </span>
-                    <span className="text-[11px] sm:text-xs font-semibold text-[#087A53] truncate">
-                      {cms.hero?.showcaseLocation ||
-                        "Musholla Al-Ikhlas SMAN 4 Purwokerto"}
                     </span>
                   </div>
                 </div>
@@ -632,8 +615,8 @@ export default function HomePage() {
                 </p>
 
                 {/* 2 Clay Feature Cards (Belajar & Berakhlak / Ukhuwah & Kepedulian) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="clay-inner p-4 sm:p-5 flex items-start gap-3.5">
+                <CinematicStagger className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <CinematicStaggerItem className="clay-inner p-4 sm:p-5 flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl clay-icon-sq flex items-center justify-center shrink-0 mt-0.5">
                       <BookOpen size={18} className="text-[#087A53]" />
                     </div>
@@ -649,9 +632,9 @@ export default function HomePage() {
                           "Kajian rutin, tadarus, dan pembiasaan adab di lingkungan sekolah."}
                       </p>
                     </div>
-                  </div>
+                  </CinematicStaggerItem>
 
-                  <div className="clay-inner p-4 sm:p-5 flex items-start gap-3.5">
+                  <CinematicStaggerItem className="clay-inner p-4 sm:p-5 flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl clay-icon-sq flex items-center justify-center shrink-0 mt-0.5">
                       <HeartHandshake size={18} className="text-[#087A53]" />
                     </div>
@@ -667,8 +650,8 @@ export default function HomePage() {
                           "Kegiatan kebersamaan, kaderisasi, dan aksi sosial antarwarga sekolah."}
                       </p>
                     </div>
-                  </div>
-                </div>
+                  </CinematicStaggerItem>
+                </CinematicStagger>
               </CinematicReveal>
             </div>
           </div>
@@ -765,7 +748,10 @@ export default function HomePage() {
                           role="tab"
                           aria-selected={isActive}
                           type="button"
-                          onClick={() => setActivePembinaIndex(idx)}
+                          onClick={() => {
+                            setActivePembinaIndex(idx);
+                            setIsSambutanExpanded(false);
+                          }}
                           className={`flex items-center gap-2 p-1.5 sm:p-2 rounded-[16px] transition-all duration-200 cursor-pointer text-left ${
                             isActive
                               ? "clay-btn-emerald text-white shadow-sm"
@@ -845,9 +831,41 @@ export default function HomePage() {
 
                         <div className="space-y-3 text-xs sm:text-[14px] text-[#3B5E52] leading-relaxed">
                           {activePembina.paragraphs.map((para, i) => (
-                            <p key={i}>{para}</p>
+                            <p
+                              key={i}
+                              className={
+                                i > 0 && !isSambutanExpanded
+                                  ? "hidden sm:block"
+                                  : "block"
+                              }
+                            >
+                              {para}
+                            </p>
                           ))}
                         </div>
+
+                        {activePembina.paragraphs.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setIsSambutanExpanded((prev) => !prev)
+                            }
+                            aria-expanded={isSambutanExpanded}
+                            className="sm:hidden mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#087A53] hover:underline cursor-pointer"
+                          >
+                            <span>
+                              {isSambutanExpanded
+                                ? "Tutup sebagian"
+                                : "Lihat selengkapnya"}
+                            </span>
+                            <ChevronDown
+                              size={14}
+                              className={`transition-transform duration-200 ${
+                                isSambutanExpanded ? "rotate-180" : ""
+                              }`}
+                            />
+                          </button>
+                        )}
 
                         {/* Highlight Quote Callout Box */}
                         <div className="my-4 py-2.5 px-4 rounded-2xl bg-[#DCF8EC]/70 border border-[#BCECD7] text-center sm:text-left">
@@ -867,11 +885,12 @@ export default function HomePage() {
                       <div className="pt-4 mt-4 border-t border-[#DCEAE3] flex justify-end">
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
                             setActivePembinaIndex(
                               (activePembinaIndex + 1) % pembinaList.length
-                            )
-                          }
+                            );
+                            setIsSambutanExpanded(false);
+                          }}
                           className="text-xs sm:text-sm font-bold text-[#087A53] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <span>
@@ -1061,7 +1080,7 @@ export default function HomePage() {
                             ? "none"
                             : prefersReducedMotion
                             ? "opacity 100ms ease"
-                            : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            : "transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 560ms cubic-bezier(0.16, 1, 0.3, 1)",
                         }}
                         className="showcase-card clay-coverflow-card clay-card flex flex-col justify-between text-left select-none cursor-pointer"
                       >

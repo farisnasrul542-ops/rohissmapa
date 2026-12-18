@@ -99,7 +99,7 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pointer-events-none">
         <nav
           aria-label="Navigasi Utama"
-          className={`max-w-[1240px] mx-auto pointer-events-auto clay-navbar rounded-full px-3 sm:px-5 lg:px-6 transition-all duration-200 ${
+          className={`max-w-[1240px] mx-auto pointer-events-auto clay-navbar rounded-full px-3 sm:px-5 lg:px-6 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             scrolled ? "py-2 sm:py-2.5 shadow-[0_14px_32px_-8px_rgba(15,62,46,0.14)]" : "py-2.5 sm:py-3"
           }`}
         >
@@ -138,7 +138,7 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative px-4 xl:px-5 py-2.5 rounded-full text-[13.5px] font-semibold transition-all duration-200 whitespace-nowrap select-none ${
+                    className={`relative px-4 xl:px-5 py-2.5 rounded-full text-[13.5px] font-semibold transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap select-none ${
                       isActive
                         ? "clay-btn-emerald font-bold text-white"
                         : "text-[#153E32] hover:text-[#087A53] hover:bg-[#E6F7EF]/80 active:scale-[0.98]"
@@ -213,8 +213,8 @@ export default function Navbar() {
                   : { opacity: 0, y: -10 }
               }
               transition={{
-                duration: prefersReducedMotion ? 0.08 : 0.24,
-                ease: [0.22, 1, 0.36, 1],
+                duration: prefersReducedMotion ? 0.08 : 0.34,
+                ease: [0.16, 1, 0.3, 1],
               }}
               className="fixed top-[72px] sm:top-[80px] left-3 right-3 sm:left-6 sm:right-6 clay-card p-4 sm:p-5 z-50 max-h-[calc(100vh-96px)] overflow-y-auto"
             >

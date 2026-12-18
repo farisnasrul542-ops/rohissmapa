@@ -45,7 +45,8 @@
   --button-wall: #c4d3c9;
   box-shadow: inset 1px 2px 2px #ffffffd9, inset -1px -2px 3px #29453212,
     0 4px 0 var(--button-wall), 0 7px 5px #25463126, 0 12px 18px -10px #2546314a;
-  transition: transform 160ms var(--ease-control), box-shadow 160ms var(--ease-control), background 160ms ease;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1), background 240ms ease;
 }
 .public-clay3d .clay-btn-mint {
   --button-wall: #a7d4bd;
@@ -140,7 +141,6 @@
   padding: 10px 20px;
   transform: translateZ(18px);
 }
-.public-clay3d .clay-hero-caption > span:last-child { display: none; }
 .public-clay3d .clay-shortcuts {
   padding: 18px 20px;
   margin-top: 26px;
@@ -280,7 +280,19 @@
 .public-clay3d .showcase-controls { margin-top: 4px; padding: 4px 8px; gap: 12px; }
 .public-clay3d .showcase-pagination { display: flex; align-items: center; gap: 0; max-width: 220px; overflow-x: auto; scrollbar-width: none; }
 .public-clay3d .showcase-dot { display: grid; place-items: center; width: 28px; height: 44px; flex-shrink: 0; border-radius: 10px; background: transparent; }
-.public-clay3d .showcase-dot::after { content: ""; width: 8px; height: 8px; border-radius: 8px; background: #bad6c8; transition: width 180ms ease, background 180ms ease; }
+.public-clay3d .showcase-dot::after { content: ""; width: 8px; height: 8px; border-radius: 8px; background: #bad6c8; transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1), background 280ms ease; }
+.public-clay3d .clay-card-hover {
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.public-clay3d :is(.showcase-photo img, .clay-photo-frame img) {
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .public-clay3d .showcase-card[data-active="true"]:hover .showcase-photo img {
+    transform: scale(1.03);
+  }
+}
 .public-clay3d .showcase-dot[aria-pressed="true"] { width: 36px; }
 .public-clay3d .showcase-dot[aria-pressed="true"]::after { width: 22px; background: #087a53; }
 .public-clay3d .showcase-pause { min-height: 40px; border-radius: 13px; padding-inline: 13px; }

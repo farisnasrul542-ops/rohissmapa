@@ -128,24 +128,23 @@ export interface HomeCmsData {
 export const DEFAULT_HOME_CMS: HomeCmsData = {
   hero: {
     tag: "EKSTRAKURIKULER KEAGAMAAN • SMAN 4 PURWOKERTO",
-    titleLine1: "ROHIS",
-    titleLine2: "PURWOKERTO",
+    titleLine1: "Bertumbuh bersama.",
+    titleLine2: "Berbuat kebaikan.",
     leadPhrase: "Membina Generasi Qur'ani, Cerdas, dan Berprestasi di Lingkungan Sekolah.",
     narrative:
       "Kerohanian Islam (ROHIS) SMA Negeri 4 Purwokerto adalah wadah pembinaan nilai-nilai Islam, ukhuwah pelajar, dan penguatan akhlak mulia bagi seluruh siswa-siswi muslim SMAPA. Berpusat di Musholla Al-Ikhlas SMAN 4 Purwokerto, kami aktif menyelenggarakan kajian Jumat, mentoring mingguan, keputrian, pembiasaan sholat berjamaah, serta bakti sosial kemanusiaan.",
-    btnPrimaryText: "Profil Rohis SMAPA",
+    btnPrimaryText: "Kenali Rohis",
     btnPrimaryLink: "/tentang",
-    btnSecondaryText: "Lihat Galeri Rohis",
-    btnSecondaryLink: "/galeri",
+    btnSecondaryText: "Lihat kegiatan",
+    btnSecondaryLink: "/agenda",
     showcaseImageUrl: "/images/rohis-akhdir-38.jpg",
-    showcaseBadge: "RBC X PECETIKAH",
-    showcaseLocation: "SMAN 4 PURWOKERTO",
+    showcaseBadge: "",
+    showcaseLocation: "",
     showcaseTitle: "ROHIS AKHDIR 38",
-    showcaseDescription:
-      "Pertemuan akbar dan kaderisasi generasi ke-38 Rohis SMA Negeri 4 Purwokerto dalam merajut ukhuwah dan agenda keumatan.",
-    showcaseMeta1: "RESMI • LOMBA TINGKAT KAB",
-    showcaseMeta2: "2026 • PURWOKERTO",
-    showcaseMeta3: "15+ SMA / SMK / MA",
+    showcaseDescription: "",
+    showcaseMeta1: "",
+    showcaseMeta2: "",
+    showcaseMeta3: "",
     infoLabel1: "STATUS ORGANISASI",
     infoValue1: "Ekstrakurikuler Resmi",
     infoLabel2: "PUSAT KEGIATAN",
@@ -162,7 +161,7 @@ export const DEFAULT_HOME_CMS: HomeCmsData = {
     },
     {
       id: "stat-2",
-      value: 6,
+      value: 7,
       suffix: "",
       label: "Divisi Kepengurusan",
     },
@@ -180,23 +179,22 @@ export const DEFAULT_HOME_CMS: HomeCmsData = {
     },
   ],
   about: {
-    tag: ABOUT_CONTENT.tag || "TENTANG KAMI",
-    title: ABOUT_CONTENT.title || "Bukan sekadar sebuah organisasi.",
+    tag: "TENTANG KAMI",
+    title: "Satu ruang untuk tumbuh dalam kebaikan.",
     lead:
-      ABOUT_CONTENT.lead ||
-      "Didirikan seiring dinamika pembinaan kesiswaan di SMA Negeri 4 Purwokerto, ROHIS SMAPA tumbuh dari tekad bersama para pelajar untuk merajut ukhuwah dan memperkuat dakwah sekolah.",
+      "Rohis SMAN 4 Purwokerto menjadi tempat belajar agama yang ramah, mempererat persaudaraan, dan melatih kepedulian lewat kegiatan nyata di sekolah.",
     paragraph1: ABOUT_CONTENT.paragraph1,
     paragraph2: ABOUT_CONTENT.paragraph2,
-    point1Title: ABOUT_CONTENT.highlights[0].title,
-    point1Desc: ABOUT_CONTENT.highlights[0].desc,
-    point2Title: ABOUT_CONTENT.highlights[1].title,
-    point2Desc: ABOUT_CONTENT.highlights[1].desc,
+    point1Title: "Belajar & Berakhlak",
+    point1Desc:
+      "Kajian rutin, tadarus, dan pembiasaan adab di lingkungan sekolah.",
+    point2Title: "Ukhuwah & Kepedulian",
+    point2Desc:
+      "Kegiatan kebersamaan, kaderisasi, dan aksi sosial antarwarga sekolah.",
     photoUrl: "/images/dokumentasi-smapa.jpg",
     photoBadge: "",
-    quoteText:
-      ABOUT_CONTENT.quote ||
-      "Di sini kami belajar bahwa dakwah terbaik tidak diukur dari megahnya panggung, melainkan dari keteladanan akhlak dan keikhlasan melayani sesama pelajar.",
-    quoteAuthor: ABOUT_CONTENT.quoteAuthor || "Catatan Lapangan Kader Pelajar, Rohis SMAPA Purwokerto",
+    quoteText: "",
+    quoteAuthor: "",
   },
   sambutan: {
     tag: PEMBINA_WELCOME.tag || "SAMBUTAN DEWAN PEMBINA",
@@ -234,7 +232,7 @@ export const DEFAULT_HOME_CMS: HomeCmsData = {
         category: "Muskerta & Raker",
         date: "12 Oktober 2026",
         image: "/images/dokumentasi-muskerta.jpg",
-        description: "Penyusunan grand design dakwah sekolah dan konsolidasi 6 divisi kepengurusan Rohis SMAPA.",
+        description: "Penyusunan grand design dakwah sekolah dan konsolidasi 7 divisi kepengurusan Rohis SMAPA.",
       },
       {
         id: "GAL-002",
@@ -292,10 +290,10 @@ export const DEFAULT_HOME_CMS: HomeCmsData = {
         id: "divisi",
         tag: "DIVISI & PROKER",
         iconName: "Layers",
-        title: "6 Divisi & Program Kerja",
-        shortSubtitle: "BPH, Pendidikan, Kaderisasi, Humas, Perpusmed, Sarpras",
+        title: "7 Divisi & Program Kerja",
+        shortSubtitle: "BPH, Pendidikan, Dakwah, Kaderisasi, Humas, Perpusmed, Sarpras",
         description:
-          "Eksplorasi program kerja unggulan divisi BPH, Pendidikan, Kaderisasi, Humas, Perpusmed, dan Sarpras Rohis SMAPA.",
+          "Eksplorasi program kerja unggulan divisi BPH, Pendidikan, Dakwah, Kaderisasi, Humas, Perpusmed, dan Sarpras Rohis SMAPA.",
         link: "/program",
       },
       {
@@ -328,69 +326,63 @@ export const DEFAULT_HOME_CMS: HomeCmsData = {
     showAgenda: true,
     showGallery: true,
     showClosing: false,
+    showDirectory: true,
   },
 };
 
 export function normalizeHomeCms(raw: any): HomeCmsData {
   if (!raw || typeof raw !== "object") return DEFAULT_HOME_CMS;
 
+  const { titleLine1, titleLine2 } = raw.hero ?? {};
+  const hasLegacyHeroTitle = titleLine1 === "ROHIS" && titleLine2 === "PURWOKERTO";
+
+  const rawAboutTitle = raw.about?.title;
+  const resolvedAboutTitle =
+    !rawAboutTitle || rawAboutTitle === "Bukan sekadar sebuah organisasi."
+      ? DEFAULT_HOME_CMS.about.title
+      : rawAboutTitle;
+
+  const rawPoint1Title = raw.about?.point1Title;
+  const resolvedPoint1Title =
+    !rawPoint1Title || rawPoint1Title === "Sinergi & Ukhuwah Sekolah"
+      ? DEFAULT_HOME_CMS.about.point1Title
+      : rawPoint1Title;
+
+  const rawPoint2Title = raw.about?.point2Title;
+  const resolvedPoint2Title =
+    !rawPoint2Title || rawPoint2Title === "Kaderisasi Berjenjang"
+      ? DEFAULT_HOME_CMS.about.point2Title
+      : rawPoint2Title;
+
   return {
     hero: {
       tag: raw.hero?.tag || DEFAULT_HOME_CMS.hero.tag,
-      titleLine1: raw.hero?.titleLine1 || DEFAULT_HOME_CMS.hero.titleLine1,
-      titleLine2: raw.hero?.titleLine2 || DEFAULT_HOME_CMS.hero.titleLine2,
+      titleLine1:
+        (!hasLegacyHeroTitle && titleLine1) || DEFAULT_HOME_CMS.hero.titleLine1,
+      titleLine2:
+        (!hasLegacyHeroTitle && titleLine2) || DEFAULT_HOME_CMS.hero.titleLine2,
       leadPhrase: raw.hero?.leadPhrase || DEFAULT_HOME_CMS.hero.leadPhrase,
       narrative: raw.hero?.narrative || DEFAULT_HOME_CMS.hero.narrative,
       btnPrimaryText:
         raw.hero?.btnPrimaryText || DEFAULT_HOME_CMS.hero.btnPrimaryText,
       btnPrimaryLink:
         raw.hero?.btnPrimaryLink || DEFAULT_HOME_CMS.hero.btnPrimaryLink,
-      btnSecondaryText:
-        !raw.hero?.btnSecondaryText ||
-        raw.hero?.btnSecondaryText === "Daftar Calon Kader" ||
-        raw.hero?.btnSecondaryText === "Lihat Jadwal Agenda"
-          ? "Lihat Galeri Rohis"
-          : raw.hero.btnSecondaryText,
-      btnSecondaryLink:
-        !raw.hero?.btnSecondaryLink ||
-        raw.hero?.btnSecondaryText === "Daftar Calon Kader" ||
-        raw.hero?.btnSecondaryLink === "/agenda" ||
-        raw.hero?.btnSecondaryLink === "/pendaftaran"
-          ? "/galeri"
-          : raw.hero.btnSecondaryLink,
+      btnSecondaryText: DEFAULT_HOME_CMS.hero.btnSecondaryText,
+      btnSecondaryLink: DEFAULT_HOME_CMS.hero.btnSecondaryLink,
       showcaseImageUrl:
         raw.hero?.showcaseImageUrl ||
         DEFAULT_HOME_CMS.hero.showcaseImageUrl ||
         "/images/rohis-akhdir-38.jpg",
-      showcaseBadge:
-        typeof raw.hero?.showcaseBadge === "string"
-          ? raw.hero.showcaseBadge
-          : DEFAULT_HOME_CMS.hero.showcaseBadge ?? "RBC X PECETIKAH",
-      showcaseLocation:
-        typeof raw.hero?.showcaseLocation === "string"
-          ? raw.hero.showcaseLocation
-          : DEFAULT_HOME_CMS.hero.showcaseLocation ?? "SMAN 4 PURWOKERTO",
+      showcaseBadge: "",
+      showcaseLocation: "",
       showcaseTitle:
         typeof raw.hero?.showcaseTitle === "string"
           ? raw.hero.showcaseTitle
           : DEFAULT_HOME_CMS.hero.showcaseTitle ?? "ROHIS AKHDIR 38",
-      showcaseDescription:
-        typeof raw.hero?.showcaseDescription === "string"
-          ? raw.hero.showcaseDescription
-          : DEFAULT_HOME_CMS.hero.showcaseDescription ??
-            "Pertemuan akbar dan kaderisasi generasi ke-38 Rohis SMA Negeri 4 Purwokerto dalam merajut ukhuwah dan agenda keumatan.",
-      showcaseMeta1:
-        typeof raw.hero?.showcaseMeta1 === "string"
-          ? raw.hero.showcaseMeta1
-          : DEFAULT_HOME_CMS.hero.showcaseMeta1 ?? "RESMI • LOMBA TINGKAT KAB",
-      showcaseMeta2:
-        typeof raw.hero?.showcaseMeta2 === "string"
-          ? raw.hero.showcaseMeta2
-          : DEFAULT_HOME_CMS.hero.showcaseMeta2 ?? "2026 • PURWOKERTO",
-      showcaseMeta3:
-        typeof raw.hero?.showcaseMeta3 === "string"
-          ? raw.hero.showcaseMeta3
-          : DEFAULT_HOME_CMS.hero.showcaseMeta3 ?? "15+ SMA / SMK / MA",
+      showcaseDescription: "",
+      showcaseMeta1: "",
+      showcaseMeta2: "",
+      showcaseMeta3: "",
       infoLabel1:
         raw.hero?.infoLabel1 ||
         DEFAULT_HOME_CMS.hero.infoLabel1 ||
@@ -422,24 +414,21 @@ export function normalizeHomeCms(raw: any): HomeCmsData {
         : DEFAULT_HOME_CMS.stats,
     about: {
       tag: raw.about?.tag || DEFAULT_HOME_CMS.about.tag,
-      title: raw.about?.title || DEFAULT_HOME_CMS.about.title,
+      title: resolvedAboutTitle,
       lead: raw.about?.lead || DEFAULT_HOME_CMS.about.lead,
       paragraph1: raw.about?.paragraph1 || DEFAULT_HOME_CMS.about.paragraph1,
       paragraph2: raw.about?.paragraph2 || DEFAULT_HOME_CMS.about.paragraph2,
-      point1Title: raw.about?.point1Title || DEFAULT_HOME_CMS.about.point1Title,
+      point1Title: resolvedPoint1Title,
       point1Desc: raw.about?.point1Desc || DEFAULT_HOME_CMS.about.point1Desc,
-      point2Title: raw.about?.point2Title || DEFAULT_HOME_CMS.about.point2Title,
+      point2Title: resolvedPoint2Title,
       point2Desc: raw.about?.point2Desc || DEFAULT_HOME_CMS.about.point2Desc,
       photoUrl:
         raw.about?.photoUrl && !raw.about.photoUrl.includes("muskerta")
           ? raw.about.photoUrl
           : DEFAULT_HOME_CMS.about.photoUrl,
-      photoBadge:
-        raw.about?.photoBadge && !raw.about.photoBadge.toUpperCase().includes("MUSKERTA")
-          ? raw.about.photoBadge
-          : "",
-      quoteText: raw.about?.quoteText || DEFAULT_HOME_CMS.about.quoteText,
-      quoteAuthor: raw.about?.quoteAuthor || DEFAULT_HOME_CMS.about.quoteAuthor,
+      photoBadge: "",
+      quoteText: "",
+      quoteAuthor: "",
     },
     sambutan: {
       tag: raw.sambutan?.tag || DEFAULT_HOME_CMS.sambutan.tag,
@@ -531,14 +520,14 @@ export function normalizeHomeCms(raw: any): HomeCmsData {
           : DEFAULT_HOME_CMS.directory!.items,
     },
     sections: {
-      showHero: raw.sections?.showHero !== false,
+      showHero: true,
       showStats: false,
-      showAbout: raw.sections?.showAbout !== false,
-      showSambutan: raw.sections?.showSambutan !== false,
-      showAgenda: raw.sections?.showAgenda !== false,
-      showGallery: raw.sections?.showGallery !== false,
-      showClosing: raw.sections?.showClosing !== false,
-      showDirectory: raw.sections?.showDirectory !== false,
+      showAbout: true,
+      showSambutan: true,
+      showAgenda: true,
+      showGallery: true,
+      showClosing: false,
+      showDirectory: true,
     },
   };
 }

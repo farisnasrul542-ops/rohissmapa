@@ -4,6 +4,11 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import {
+  CinematicReveal,
+  CinematicStagger,
+  CinematicStaggerItem,
+} from "@/components/ScrollAnimations";
+import {
   BookOpen,
   Users,
   Layers,
@@ -59,7 +64,7 @@ const QUICK_EXPLORE_CARDS = [
   {
     id: "exp-divisi",
     title: "Divisi & Proker",
-    subtitle: "6 divisi & program kerja",
+    subtitle: "7 divisi & program kerja",
     href: "/program",
     icon: Layers,
   },
@@ -97,10 +102,10 @@ const DIRECTORY_ITEMS: DirectoryItem[] = [
     id: "divisi",
     tag: "DIVISI & PROKER",
     icon: Layers,
-    title: "6 Divisi & Program Kerja",
-    shortSubtitle: "BPH, Pendidikan, Kaderisasi, Humas, Perpusmed, Sarpras",
+    title: "7 Divisi & Program Kerja",
+    shortSubtitle: "BPH, Pendidikan, Dakwah, Kaderisasi, Humas, Perpusmed, Sarpras",
     description:
-      "Eksplorasi program kerja unggulan divisi BPH, Pendidikan, Kaderisasi, Humas, Perpusmed, dan Sarpras Rohis SMAPA.",
+      "Eksplorasi program kerja unggulan divisi BPH, Pendidikan, Dakwah, Kaderisasi, Humas, Perpusmed, dan Sarpras Rohis SMAPA.",
     link: "/program",
   },
   {
@@ -239,51 +244,52 @@ export default function Directory3DShowcase({
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* 1. Primary 3-Card "Jelajahi Rohis" Strip (Matching 02_beranda_agenda.png) */}
-        <div className="text-center mb-6 sm:mb-8">
+        <CinematicReveal direction="up" delay={0.04} className="text-center mb-6 sm:mb-8">
           <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#153E32] tracking-tight">
             Jelajahi Rohis
           </h2>
-        </div>
+        </CinematicReveal>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-5 mb-12 sm:mb-16">
+        <CinematicStagger className="grid grid-cols-3 gap-2.5 sm:gap-5 mb-12 sm:mb-16">
           {QUICK_EXPLORE_CARDS.map((card) => {
             const Icon = card.icon;
             return (
-              <Link
-                key={card.id}
-                href={card.href}
-                className="clay-card clay-card-hover p-3 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center justify-between gap-2.5 sm:gap-4 group text-center sm:text-left"
-              >
-                <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3.5 min-w-0">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl clay-icon-sq flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                    <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#087A53]" />
+              <CinematicStaggerItem key={card.id}>
+                <Link
+                  href={card.href}
+                  className="clay-card clay-card-hover p-3 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center justify-between gap-2.5 sm:gap-4 group text-center sm:text-left h-full"
+                >
+                  <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3.5 min-w-0">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl clay-icon-sq flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                      <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#087A53]" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-heading text-xs sm:text-base font-extrabold text-[#153E32] group-hover:text-[#087A53] transition-colors leading-snug">
+                        {card.title}
+                      </h3>
+                      <p className="hidden sm:block text-xs text-[#4A6B5F] mt-0.5 truncate">
+                        {card.subtitle}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-heading text-xs sm:text-base font-extrabold text-[#153E32] group-hover:text-[#087A53] transition-colors leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className="hidden sm:block text-xs text-[#4A6B5F] mt-0.5 truncate">
-                      {card.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <span className="hidden sm:flex w-8 h-8 rounded-full clay-pill-mint items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
-                  <ChevronRight size={16} className="text-[#087A53]" />
-                </span>
-              </Link>
+                  <span className="hidden sm:flex w-8 h-8 rounded-full clay-pill-mint items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform duration-300">
+                    <ChevronRight size={16} className="text-[#087A53]" />
+                  </span>
+                </Link>
+              </CinematicStaggerItem>
             );
           })}
-        </div>
+        </CinematicStagger>
 
         {/* 2. 3D Coverflow Directory Showcase */}
-        <div className="text-center max-w-xl mx-auto mb-6">
+        <CinematicReveal direction="up" delay={0.08} className="text-center max-w-xl mx-auto mb-6">
           <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#153E32]">
             {title}
           </h3>
           <p className="text-xs sm:text-sm text-[#4A6B5F] mt-1">
             {lead}
           </p>
-        </div>
+        </CinematicReveal>
 
         <div
           className={`relative max-w-5xl mx-auto h-[250px] sm:h-[270px] flex items-center justify-center select-none ${
@@ -444,7 +450,7 @@ export default function Directory3DShowcase({
                     ? "none"
                     : prefersReducedMotion
                     ? "opacity 100ms ease"
-                    : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    : "transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 560ms cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
                 className={`clay-coverflow-card absolute w-[68vw] min-w-[220px] max-w-[305px] sm:w-[350px] sm:max-w-none lg:w-[390px] h-[225px] sm:h-[240px] clay-card p-5 sm:p-6 flex flex-col justify-between text-left ${
                   isCenter

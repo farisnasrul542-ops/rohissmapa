@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE } from "@/lib/constants";
+import { CinematicReveal } from "@/components/ScrollAnimations";
 
 const FOOTER_LINKS = [
   { href: "/tentang", label: "Profil" },
@@ -13,7 +14,8 @@ export default function Footer() {
   return (
     <footer className="w-full pt-8 pb-8 sm:pt-10 sm:pb-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1240px] mx-auto">
-        <div className="clay-card px-5 py-6 sm:px-8 sm:py-7">
+        <CinematicReveal direction="up" distance={18} duration={0.65}>
+          <div className="clay-card px-5 py-6 sm:px-8 sm:py-7">
           {/* Top Row: Brand, Nav Links, Instagram */}
           <div className="flex flex-col lg:flex-row items-center justify-between gap-5 pb-5 border-b border-[#DCEAE3]">
             {/* Left: Brand */}
@@ -90,7 +92,8 @@ export default function Footer() {
           <div className="pt-4 text-center text-xs text-[#5E7D72] font-medium">
             © 2026 Rohis SMAN 4 Purwokerto. Seluruh hak cipta dilindungi.
           </div>
-        </div>
+          </div>
+        </CinematicReveal>
       </div>
     </footer>
   );

@@ -42,7 +42,7 @@ export const ORG_STATS = [
     colorClass: "stat-green"
   },
   {
-    value: 6,
+    value: 7,
     suffix: "",
     label: "Divisi Kepengurusan",
     colorClass: "stat-cyan"
@@ -170,26 +170,43 @@ export const DIVISIONS = [
     color: "#16644A",
     icon: "BookOpen",
     coordinator: "Abel Calya Saputri (XI A1) & Thufail lutfirrahmansyah (XI A1)",
-    description: "Membina pemahaman ilmu agama Islam, fiqih ibadah, akidah dan akhlak, pembiasaan shalat berjamaah di Musholla Al-Ikhlas, bimbingan tahsin & tilawah Al-Qur'an, serta mengawal kajian rutin pelajar SMAPA.",
+    description: "Membina pemahaman ilmu agama Islam, fiqih ibadah, akidah dan akhlak, bimbingan tahsin & tilawah Al-Qur'an, tadarus pagi, serta evaluasi pembelajaran keislaman pelajar SMAPA.",
     programs: [
-      "Kajian Rutin Jumat Berkah & Kultum Ba'da Shalat Dzuhur",
       "Bimbingan Tahsin, Tajwid & Setoran Hafalan Juz 30",
       "Gerakan Shalat Dhuha Bersama & Tadarus Pagi Sebelum KBM",
-      "Peringatan Hari Besar Islam (PHBI) & Seminar Edukasi Keislaman"
+      "Kelas Fiqih Ibadah, Akidah & Pembinaan Akhlak Pelajar",
+      "Evaluasi Kurikulum & Seminar Edukasi Keislaman Sekolah"
     ],
     members: [
       { id: "pnd-1", name: "Abel Calya Saputri", role: "Pendidikan & Evaluasi", classGrade: "XI A1", instagram: "_abellyc_" },
       { id: "pnd-2", name: "Thufail lutfirrahmansyah", role: "Pendidikan & Evaluasi", classGrade: "XI A1", instagram: "tuupelldsnoo" },
-      { id: "pnd-3", name: "Saluna Rahma", role: "Divisi Dakwah", classGrade: "XI A3", instagram: "salunarahma_" },
-      { id: "pnd-4", name: "Kayla Ramadhani", role: "Divisi Dakwah", classGrade: "XI B1", instagram: "kylieraaa" },
-      { id: "pnd-5", name: "Cantik Kinaza Azalia", role: "Divisi Dakwah", classGrade: "XI A2", instagram: "cantikinazaa" },
       { id: "pnd-6", name: "Syifa Putri Hariyadi", role: "Pendidikan & Evaluasi", classGrade: "Kelas X", instagram: "syifpeteer_hariyadi" },
       { id: "pnd-7", name: "Ihsanu Tamleka", role: "Pendidikan & Evaluasi", classGrade: "Kelas X", instagram: "tamlekism" },
-      { id: "pnd-8", name: "Kartika Puteri Hapsari", role: "Pendidikan & Evaluasi", classGrade: "Kelas X", instagram: "graygrapple" },
-      { id: "pnd-9", name: "Diah Ayu Eka Anindita", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "dhyuekaa_" },
-      { id: "pnd-10", name: "Nabila Hafsah Khairunnisa", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "nabilahafsaa" },
-      { id: "pnd-11", name: "Nasifah Ainurahma", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "nasifarahma24_" },
-      { id: "pnd-12", name: "Muhammad Azzam Akbar Saputra", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "zama_tr7" }
+      { id: "pnd-8", name: "Kartika Puteri Hapsari", role: "Pendidikan & Evaluasi", classGrade: "Kelas X", instagram: "graygrapple" }
+    ]
+  },
+  {
+    id: "dakwah",
+    name: "Divisi Dakwah & Syiar Islam",
+    shortName: "Dakwah",
+    color: "#0D9488",
+    icon: "Megaphone",
+    coordinator: "Saluna Rahma (XI A3) & Kayla Ramadhani (XI B1)",
+    description: "Menggerakkan syiar Islam yang ramah dan inspiratif di SMA Negeri 4 Purwokerto, mengawal kajian rutin Jumat, kultum ba'da shalat, keputrian muslimah, serta Peringatan Hari Besar Islam (PHBI).",
+    programs: [
+      "Kajian Rutin Jumat Berkah & Kultum Ba'da Shalat Dzuhur",
+      "Keputrian Jumat Khusus Siswi Muslimah SMAPA",
+      "Peringatan Hari Besar Islam (PHBI): Isra Mi'raj, Maulid & Ramadhan",
+      "Syiar Pembiasaan Ibadah & Tebar Pesan Kebaikan di Sekolah"
+    ],
+    members: [
+      { id: "dkw-1", name: "Saluna Rahma", role: "Divisi Dakwah", classGrade: "XI A3", instagram: "salunarahma_" },
+      { id: "dkw-2", name: "Kayla Ramadhani", role: "Divisi Dakwah", classGrade: "XI B1", instagram: "kylieraaa" },
+      { id: "dkw-3", name: "Cantik Kinaza Azalia", role: "Divisi Dakwah", classGrade: "XI A2", instagram: "cantikinazaa" },
+      { id: "dkw-4", name: "Diah Ayu Eka Anindita", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "dhyuekaa_" },
+      { id: "dkw-5", name: "Nabila Hafsah Khairunnisa", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "nabilahafsaa" },
+      { id: "dkw-6", name: "Nasifah Ainurahma", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "nasifarahma24_" },
+      { id: "dkw-7", name: "Muhammad Azzam Akbar Saputra", role: "Divisi Dakwah", classGrade: "Kelas X", instagram: "zama_tr7" }
     ]
   },
   {
