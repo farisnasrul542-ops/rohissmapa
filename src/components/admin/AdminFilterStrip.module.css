@@ -1,0 +1,63 @@
+.shell {
+  padding: 5px 8px 1px;
+  border: 1px solid #ffffffdc;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #f8fcf9, #eaf4ee);
+  box-shadow: inset 1px 2px 4px #fff, 0 3px 0 #c5d9cc, 0 8px 16px -6px #244a3438;
+}
+
+.items {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 9px;
+}
+
+.chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  color: #365d49;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease, translate 150ms ease;
+}
+
+.count { font-weight: inherit; font-variant-numeric: tabular-nums; }
+
+.chip[aria-pressed="true"] {
+  border-color: #fff;
+  color: #145c35;
+  background: linear-gradient(150deg, #dff9e9, #bce9d1);
+  box-shadow: inset 1px 2px 3px #ffffffc0, 0 3px 0 #b1d7c1, 0 7px 10px -5px #376b4b38;
+}
+
+.chip:focus-visible { outline: 2px solid #438b68; outline-offset: -2px; }
+.chip:active { translate: 0 2px; }
+
+@media (hover: hover) {
+  .chip:not([aria-pressed="true"]):hover { color: #145c35; background: #e1f2e8; }
+}
+
+@media (max-width: 639px) {
+  .shell { padding: 4px 6px 1px; border-radius: 19px; }
+  .items { gap: 3px; padding: 4px 4px 8px; }
+  .chip { min-height: 41px; padding-inline: 13px; font-size: 12px; border-radius: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip { transition: none; }
+  .chip:active { translate: none; }
+}

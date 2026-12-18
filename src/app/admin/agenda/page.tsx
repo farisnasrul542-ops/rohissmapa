@@ -26,6 +26,8 @@ import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import { pushCloudSync } from "@/lib/cloudSync";
 import { getEffectiveEventStatus, isEventDatePassed } from "@/lib/eventStatus";
 import ImageCropField from "@/components/admin/ImageCropField";
+import AdminFilterStrip from "@/components/admin/AdminFilterStrip";
+import AdminHorizontalScroll from "@/components/admin/AdminHorizontalScroll";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
@@ -104,7 +106,7 @@ export default function AdminAgendaPage() {
     setEditingItem(null);
     setFormData({
       title: "",
-      category: "Kajian & Peringatan Islam" as any,
+      category: "Kajian & Peringatan Islam",
       date: "Sen, 27 Jan 2025",
       time: "08.00 - 11.30",
       location: "Aula SMAN 4 Purwokerto",
@@ -201,47 +203,16 @@ export default function AdminAgendaPage() {
       {/* ── TABS & SEARCH BAR (MOCKUP 04) ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1.5 admin-tabs p-1 bg-white rounded-2xl border border-slate-200/80 shadow-2xs self-start">
-          <button
-            type="button"
-            onClick={() => setActiveTab("all")}
-            aria-pressed={activeTab === "all"}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === "all"
-                ? "bg-[#d7f0e3] text-[#006d44]"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Semua
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("upcoming")}
-            aria-pressed={activeTab === "upcoming"}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === "upcoming"
-                ? "bg-[#d7f0e3] text-[#006d44]"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Akan Datang
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("completed")}
-            aria-pressed={activeTab === "completed"}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === "completed"
-                ? "bg-[#d7f0e3] text-[#006d44]"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Selesai
-          </button>
-        </div>
+        <AdminFilterStrip<"all" | "upcoming" | "completed">
+          label="Status agenda"
+          items={[{ value: "all", label: "Semua" }, { value: "upcoming", label: "Akan Datang" }, { value: "completed", label: "Selesai" }]}
+          active={activeTab}
+          onChange={setActiveTab}
+          className="w-full sm:w-auto sm:shrink"
+        />
 
         {/* Search Input */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full sm:w-72 sm:shrink-0">
           <Search
             size={14}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -287,8 +258,8 @@ export default function AdminAgendaPage() {
 
       {/* ── AGENDA TABLE (MOCKUP 04) ── */}
       <div className="admin-surface bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <AdminHorizontalScroll label="Tabel agenda">
+          <table className="w-full min-w-[700px] text-left text-xs">
             <thead className="bg-[#f8faf9] text-slate-500 font-semibold border-b border-slate-200/80">
               <tr>
                 <th className="py-3 px-4 w-12 text-center">No.</th>
@@ -398,7 +369,7 @@ export default function AdminAgendaPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </AdminHorizontalScroll>
 
         {/* Footer Counter */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -488,7 +459,7 @@ export default function AdminAgendaPage() {
                 <select
                   value={formData.category}
                   onChange={(e) =>
-                    setFormData({ ...formData, category: e.target.value as any })
+                    setFormData({ ...formData, category: e.target.value })
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#f8faf9] text-xs font-medium text-slate-800 focus:outline-none focus:border-[#007a4d] focus:bg-white transition-all"
                 >

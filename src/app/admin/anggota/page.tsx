@@ -26,7 +26,8 @@ import { PengurusMember } from "@/lib/types";
 import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import ImageCropField from "@/components/admin/ImageCropField";
-import DivisionFilter from "@/components/admin/DivisionFilter";
+import AdminFilterStrip from "@/components/admin/AdminFilterStrip";
+import AdminHorizontalScroll from "@/components/admin/AdminHorizontalScroll";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 import {
@@ -334,32 +335,16 @@ export default function AdminAnggotaPage() {
 
       {/* ── PERIOD SWITCHER & SEARCH ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap items-center gap-1.5 p-1 bg-white rounded-2xl border border-slate-200/80 shadow-2xs self-start">
-          {availablePeriods.map((period) => {
-            const count = (pengurusByPeriod[period] || []).length;
-            const active = selectedPeriod === period;
-            return (
-              <button
-                key={period}
-                type="button"
-                onClick={() => {
-                  setSelectedPeriod(period);
-                  setActiveDivision("Semua");
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  active
-                    ? "bg-[#007a4d] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Periode {period} ({count})
-              </button>
-            );
-          })}
-        </div>
+        <AdminFilterStrip
+          label="Periode pengurus"
+          items={availablePeriods.map((period) => ({ value: period, label: `Periode ${period}`, count: (pengurusByPeriod[period] || []).length }))}
+          active={selectedPeriod}
+          onChange={(period) => { setSelectedPeriod(period); setActiveDivision("Semua"); }}
+          className="w-full md:w-auto md:shrink"
+        />
 
         {/* Search */}
-        <div className="relative w-full md:w-72">
+        <div className="relative w-full md:w-72 md:shrink-0">
           <Search
             size={14}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -386,8 +371,10 @@ export default function AdminAnggotaPage() {
       </div>
 
       {/* ── DIVISION FILTER TABS ── */}
-      <DivisionFilter
+      <AdminFilterStrip
+        label="Divisi pengurus"
         items={divisionTabs.map((div) => ({
+          value: div,
           label: div,
           count: div === "Semua" ? periodMembers.length : periodMembers.filter((m) => m.division === div).length,
         }))}
@@ -937,7 +924,7 @@ export default function AdminAnggotaPage() {
                     </button>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/80 overflow-x-auto bg-white">
+                  <AdminHorizontalScroll label="Tabel pratinjau impor anggota" className="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="bg-[#eff7f2] text-slate-600 border-b border-slate-200/70">
@@ -1053,7 +1040,7 @@ export default function AdminAnggotaPage() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </AdminHorizontalScroll>
                 </div>
               )}
             </div>

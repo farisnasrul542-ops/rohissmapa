@@ -367,7 +367,6 @@
   .admin-clay3d .admin-hero-photo-frame { height: auto; aspect-ratio: 16 / 9; border-radius: 14px; }
   .admin-clay3d .admin-module { min-height: 128px; min-width: 0; padding: 14px; }
   .admin-clay3d .admin-toast { right: 16px; }
-  .admin-clay3d .admin-tabs:not(.admin-editor-tabs) { width: 100%; overflow-x: auto; }
   .admin-clay3d :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select) { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

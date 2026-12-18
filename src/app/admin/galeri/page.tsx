@@ -22,6 +22,7 @@ import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUt
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import { pushCloudSync } from "@/lib/cloudSync";
 import ImageCropField from "@/components/admin/ImageCropField";
+import AdminFilterStrip from "@/components/admin/AdminFilterStrip";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
@@ -201,26 +202,16 @@ export default function AdminGaleriPage() {
       {/* ── TABS & SEARCH BAR (MOCKUP 06) ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Category Tabs */}
-        <div className="flex items-center gap-1.5 admin-tabs p-1 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-x-auto max-w-full">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveTab(cat)}
-              aria-pressed={activeTab === cat}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === cat
-                  ? "bg-[#d7f0e3] text-[#006d44]"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        <AdminFilterStrip
+          label="Kategori galeri"
+          items={categories.map((cat) => ({ value: cat, label: cat }))}
+          active={activeTab}
+          onChange={setActiveTab}
+          className="w-full sm:flex-1"
+        />
 
         {/* Search */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full sm:w-72 sm:shrink-0">
           <Search
             size={14}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"

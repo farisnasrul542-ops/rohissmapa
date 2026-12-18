@@ -30,6 +30,7 @@ import { ACTIVE_PERIOD } from "@/lib/pengurusData";
 import { formatGoogleDriveUrl, handleGoogleDriveImageError } from "@/lib/driveUtils";
 import { parseImageCrop, getImageCropStyle } from "@/lib/imageCropUtils";
 import ImageCropField from "@/components/admin/ImageCropField";
+import AdminFilterStrip from "@/components/admin/AdminFilterStrip";
 import { useAdminOverlay } from "@/hooks/useAdminOverlay";
 import { usePublicSiteUrl } from "@/hooks/usePublicSiteUrl";
 
@@ -474,40 +475,17 @@ export default function AdminDivisiPage() {
             </div>
 
             {/* Modal Section Tabs */}
-            <div className="px-5 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 shrink-0 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveModalTab("info")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
-                  activeModalTab === "info"
-                    ? "bg-[#d7f0e3] text-[#006d44]"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                1. Info &amp; Foto Divisi
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModalTab("programs")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
-                  activeModalTab === "programs"
-                    ? "bg-[#d7f0e3] text-[#006d44]"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                2. Program Unggulan ({formData.programs.filter((p) => p.trim()).length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModalTab("members")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
-                  activeModalTab === "members"
-                    ? "bg-[#d7f0e3] text-[#006d44]"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                3. Tim Pelaksana ({formData.members.length})
-              </button>
+            <div className="px-5 pt-3 pb-3 border-b border-slate-100 shrink-0 min-w-0">
+              <AdminFilterStrip<"info" | "programs" | "members">
+                label="Bagian editor divisi"
+                items={[
+                  { value: "info", label: "1. Info & Foto Divisi" },
+                  { value: "programs", label: "2. Program Unggulan", count: formData.programs.filter((p) => p.trim()).length },
+                  { value: "members", label: "3. Tim Pelaksana", count: formData.members.length },
+                ]}
+                active={activeModalTab}
+                onChange={setActiveModalTab}
+              />
             </div>
 
             {/* Modal Form Body */}
