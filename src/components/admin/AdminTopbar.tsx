@@ -8,12 +8,15 @@ import {
   ChevronDown,
   Home,
   LogOut,
+  ShieldCheck,
 } from "lucide-react";
 import { logoutAdmin, getStoredAdminUsername } from "@/lib/adminAuth";
+import AdminAccountModal from "./AdminAccountModal";
 
 export default function AdminTopbar() {
   const pathname = usePathname();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [adminUsername, setAdminUsername] = useState("admin");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -61,6 +64,7 @@ export default function AdminTopbar() {
   const currentPage = getBreadcrumb();
 
   return (
+    <>
     <header className="admin-topbar sticky z-30 backdrop-blur-md flex items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <Link href="/admin/content/home" className="flex min-w-0 items-center gap-2.5 rounded-xl lg:hidden">
@@ -137,6 +141,18 @@ export default function AdminTopbar() {
                 type="button"
                 onClick={() => {
                   setProfileDropdownOpen(false);
+                  setAccountModalOpen(true);
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#087a53] transition-colors cursor-pointer text-left"
+              >
+                <ShieldCheck size={14} className="text-[#087a53]" />
+                <span>Pengaturan Akun &amp; Email</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileDropdownOpen(false);
                   logoutAdmin();
                 }}
                 className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
@@ -149,5 +165,11 @@ export default function AdminTopbar() {
         </div>
       </div>
     </header>
+
+    <AdminAccountModal
+      open={accountModalOpen}
+      onClose={() => setAccountModalOpen(false)}
+    />
+    </>
   );
 }
