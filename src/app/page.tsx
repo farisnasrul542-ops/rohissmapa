@@ -678,8 +678,8 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                {/* Left on Desktop, Bottom on Mobile: Active Pembina Big Card + Switcher Bar Below */}
-                <div className="order-2 lg:order-1 lg:col-span-5 flex flex-col items-center">
+                {/* Left on Desktop, Top on Mobile: Active Pembina Big Card + Switcher Bar Below */}
+                <div className="lg:col-span-5 flex flex-col items-center">
                   {/* Big Card with Photo + Overlay Box */}
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -792,8 +792,8 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Right on Desktop, Top on Mobile: Active Pembina Greeting Content */}
-                <div className="order-1 lg:order-2 lg:col-span-7">
+                {/* Right on Desktop, Bottom on Mobile: Active Pembina Greeting Content */}
+                <div className="lg:col-span-7">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activePembina.id}
