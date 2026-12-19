@@ -74,12 +74,12 @@
 
 .track {
   inset-inline: 0;
-  background: #d1e7d9;
+  background: var(--scrollbar-track);
   box-shadow: inset 0 1px 2px #24543a12, 0 1px 1px #ffffffb3;
 }
 
 .thumb {
-  background: linear-gradient(90deg, #438b68, #2e7554);
+  background: linear-gradient(90deg, var(--scrollbar-thumb), var(--scrollbar-thumb-end));
   box-shadow: inset 0 1px 1px #ffffff24;
   cursor: grab;
   transition: height 160ms ease, background 160ms ease;
@@ -87,12 +87,12 @@
 }
 
 .rail:active { cursor: grabbing; }
-.rail:active .thumb { height: 9px; background: #236b4b; }
+.rail:active .thumb { height: 9px; background: var(--scrollbar-thumb-active); }
 .rail:focus-visible, .arrow:focus-visible, .viewport:focus-visible { outline: 2px solid #438b68; outline-offset: -2px; }
 
 @media (hover: hover) {
   .arrow:not(:disabled):hover { background: #fff; color: #145e3a; }
-  .rail:hover .thumb { height: 9px; background: #286e4e; }
+  .rail:hover .thumb { height: 9px; background: var(--scrollbar-thumb-hover); }
 }
 
 @media (max-width: 639px) {

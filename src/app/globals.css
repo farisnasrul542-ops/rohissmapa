@@ -20,6 +20,13 @@
   --text-muted: #5E7D72;
   --border-clay: #D8E8E1;
 
+  /* Shared scroll controls: native scroll areas and custom horizontal rails. */
+  --scrollbar-track: #D1E7D9;
+  --scrollbar-thumb: #438B68;
+  --scrollbar-thumb-end: #2E7554;
+  --scrollbar-thumb-hover: #286E4E;
+  --scrollbar-thumb-active: #236B4B;
+
   /* Motion Tokens (02_PROMPT_ANIMASI.md) */
   --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-control: cubic-bezier(0.2, 0, 0, 1);
@@ -298,7 +305,77 @@ h1, h2, h3, h4, .font-heading {
   outline-offset: 2px;
 }
 
-/* Scrollbar utilities */
+/* Theme every native scroll surface, including textareas, dialogs, menus,
+   nested panels and the document. Explicitly hidden carousel rails stay hidden. */
+:where(*)::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+:where(*)::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  min-width: 24px;
+  background: linear-gradient(180deg, var(--scrollbar-thumb), var(--scrollbar-thumb-end));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+:where(*)::-webkit-scrollbar-thumb:horizontal {
+  background-image: linear-gradient(90deg, var(--scrollbar-thumb), var(--scrollbar-thumb-end));
+}
+
+:where(*)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+  background-image: none;
+}
+
+:where(*)::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+  background-image: none;
+}
+
+:where(*)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-corner { background: transparent; }
+
+/* Retain the native resize affordance, but replace its gray corner with mint. */
+:where(textarea)::-webkit-scrollbar-track { margin-block: 4px; }
+:where(textarea)::-webkit-resizer {
+  background: linear-gradient(135deg,
+    transparent 0 52%, #8fb8a1 52% 59%,
+    transparent 59% 72%, #6e9f83 72% 79%, transparent 79%);
+}
+
+/* In Chromium/WebKit the standard properties override the rounded controls.
+   Use them only in browsers without WebKit scrollbar pseudo-elements. */
+@supports not selector(::-webkit-scrollbar) {
+  :where(*) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(*) { scrollbar-color: auto; }
+  :where(*)::-webkit-scrollbar-track { background: Canvas; }
+  :where(*)::-webkit-scrollbar-thumb { background: CanvasText; }
+}
+
+/* Scrollbar hiding utilities (for custom rails and swipe-only carousels). */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -332,22 +409,6 @@ h1, h2, h3, h4, .font-heading {
     margin: 0;
     padding: 0 0 4px;
   }
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #EDF5F1;
-  border-radius: 9999px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #B8D6C8;
-  border-radius: 9999px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #087A53;
 }
 
 @keyframes progressSweep {
